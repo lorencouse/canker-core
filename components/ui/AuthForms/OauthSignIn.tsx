@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Github } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Apple } from '@/components/icons/Apple';
+import { GitHubOutline } from '@/components/icons/GitHubOutline';
 import { Google } from '@/components/icons/Google';
 import { toast } from '@/components/ui/Toasts/use-toast';
 import {
@@ -24,7 +24,7 @@ type OAuthProviders = {
 const oAuthProviders: OAuthProviders[] = [
   { name: 'apple', displayName: 'Apple', icon: <Apple /> },
   { name: 'google', displayName: 'Google', icon: <Google /> },
-  { name: 'github', displayName: 'GitHub', icon: <Github /> }
+  { name: 'github', displayName: 'GitHub', icon: <GitHubOutline /> }
 ];
 
 /**
