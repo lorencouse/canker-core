@@ -14,7 +14,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import TimeZoneCookie from '@/components/time-zone/TimeZoneCookie';
 import { getURL } from '@/utils/helpers';
 import { navModeScript } from '@/utils/nav-mode';
-import 'styles/main.css';
+import '@/styles/main.css';
 
 /*
  * Bricolage Grotesque is the display face for words and figures: heavy
