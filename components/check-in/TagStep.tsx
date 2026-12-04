@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import SourceCitation from '@/components/health/SourceCitation';
 import { Chip } from '@/components/ui/chip';
 import type { DayLog } from '@/types';
 import type { DayPatch } from '@/utils/check-in/patch';
@@ -27,22 +28,31 @@ type TagKind = 'food' | 'health' | 'treatments';
 
 const SCREENS: Record<
   TagKind,
-  { title: string; legend: string; options: readonly string[] }
+  {
+    title: string;
+    legend: string;
+    options: readonly string[];
+    /** The line that cites where the list's health guidance comes from. */
+    about: string;
+  }
 > = {
   food: {
     title: 'Food',
     legend: 'Anything that might have set one off',
-    options: FOOD_TRIGGERS
+    options: FOOD_TRIGGERS,
+    about: 'More on what can set one off.'
   },
   health: {
     title: 'Health and mood',
     legend: 'Anything else going on',
-    options: HEALTH_TRIGGERS
+    options: HEALTH_TRIGGERS,
+    about: 'More on what can set one off.'
   },
   treatments: {
     title: 'Treatments',
     legend: 'Anything you tried',
-    options: TREATMENTS
+    options: TREATMENTS,
+    about: 'More on easing a sore.'
   }
 };
 
@@ -83,7 +93,7 @@ export default function TagStep({
   onNext,
   onBusy
 }: HabitStepProps & { kind: TagKind }) {
-  const { title, legend, options } = SCREENS[kind];
+  const { title, legend, options, about } = SCREENS[kind];
   const [choice, setChoice] = useState<DayChoice>(initialDay);
   const day = resolveDay(choice, now);
   const saved = logs.find((l) => l.day === day);
@@ -179,6 +189,12 @@ export default function TagStep({
           )}
         </div>
       </fieldset>
+
+      {/* The lists are triggers and remedies, so they cite where those come
+          from, as every line of health guidance does (guideline 1.4.1). */}
+      <p className="text-sm text-muted-foreground">
+        {about} <SourceCitation ids={['nhs', 'medlineplus']} />
+      </p>
 
       {kind === 'health' && (
         <ScalePicker

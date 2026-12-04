@@ -1,11 +1,14 @@
 import { Info } from 'lucide-react';
 
+import SourceCitation from '@/components/health/SourceCitation';
 import { cn } from '@/utils/cn';
 
 /**
  * Shown once an open sore passes two weeks. Most canker sores heal inside
  * that; one that does not is the textbook reason to have a dentist look.
- * Neutral ink and an info icon, not red — red here means pain.
+ * Neutral ink and an info icon, not red — red here means pain. It cites
+ * its sources in place (guideline 1.4.1); Today's row only states the fact
+ * and leads here.
  */
 export default function LongSoreNote({ className }: { className?: string }) {
   return (
@@ -21,7 +24,8 @@ export default function LongSoreNote({ className }: { className?: string }) {
       />
       <span>
         Over two weeks now. A sore that lasts this long is worth showing a
-        dentist or doctor, especially if it is not shrinking.
+        dentist or doctor, especially if it is not shrinking.{' '}
+        <SourceCitation ids={['medlineplus', 'nhs']} />
       </span>
     </p>
   );

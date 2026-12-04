@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import {
   Bell,
+  BookOpen,
   FileText,
   KeyRound,
   LifeBuoy,
@@ -215,6 +216,14 @@ export function SettingsList({ user }: { user: User }) {
           label="Help"
           chevron
           onClick={() => openPage('/support')}
+        />
+        {/* Where the app's health guidance comes from (guideline 1.4.1);
+            each screen also cites its own sources in place. */}
+        <ButtonRow
+          lead={<Tile icon={BookOpen} />}
+          label="Health sources"
+          chevron
+          onClick={() => openPage('/sources')}
         />
         <ButtonRow
           lead={<Tile icon={ShieldCheck} />}
