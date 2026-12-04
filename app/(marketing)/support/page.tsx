@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import SourceCitation from '@/components/health/SourceCitation';
 import Prose from '@/components/marketing/Prose';
 
 export const metadata: Metadata = {
@@ -47,7 +48,13 @@ export default function SupportPage() {
         <p>
           Canker Core is a log, not medical advice. A mouth ulcer that has not
           started shrinking after two weeks, keeps coming back, or comes with
-          fever or weight loss is worth taking to a doctor or dentist.
+          fever or weight loss is worth taking to a doctor or dentist.{' '}
+          <SourceCitation ids={['medlineplus', 'nhs']} /> Every source the app
+          draws on is on{' '}
+          <Link href="/sources" className={linkClass}>
+            the health sources page
+          </Link>
+          .
         </p>
       </section>
     </Prose>

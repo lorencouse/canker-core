@@ -53,9 +53,12 @@ export default function OpenSoreRow({
           {currentSize(sore)} mm
           <span className="sr-only">, pain {pain} of 10</span>
         </span>
+        {/* The fact only: the advice it implies, with its sources, is on
+            the sore itself (LongSoreNote), one tap away. App Review read
+            bare advice here as uncited medical guidance (1.4.1). */}
         {day !== null && day > LONG_SORE_DAYS && (
           <span className="block truncate text-sm font-semibold">
-            Worth a dentist’s look
+            Over two weeks
           </span>
         )}
       </span>

@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 
+import SourceCitation from '@/components/health/SourceCitation';
 import InsightsBody from '@/components/insights/InsightsBody';
 import Kanko from '@/components/kanko/Kanko';
 import LargeTitle from '@/components/shell/LargeTitle';
@@ -75,7 +76,8 @@ const InsightsLayout = ({
 
       <p className="mt-6 text-center text-xs text-muted-foreground">
         A log, not medical advice. A sore that is not shrinking after two weeks
-        is worth showing a doctor or dentist.
+        is worth showing a doctor or dentist.{' '}
+        <SourceCitation ids={['medlineplus', 'nhs']} />
       </p>
     </div>
   );

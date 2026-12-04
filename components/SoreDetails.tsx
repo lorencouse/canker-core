@@ -20,6 +20,7 @@ import SoreActions, {
 } from '@/components/mouth-map/SoreActionBar';
 import SoreSliders from '@/components/mouth-map/SoreSliders';
 import CourseBars from '@/components/sore/CourseBars';
+import SourceCitation from '@/components/health/SourceCitation';
 import LongSoreNote from '@/components/sore/LongSoreNote';
 import Measure from '@/components/sore/Measure';
 import SoreRow from '@/components/sore/SoreRow';
@@ -320,7 +321,8 @@ export function SoreDetail() {
           <p className="mt-1 text-base text-muted-foreground">
             {nearby.length} earlier sore{nearby.length === 1 ? '' : 's'} within{' '}
             {NEARBY_MM} mm. A spot that keeps coming back is worth showing a
-            dentist, who can check for a sharp edge.
+            dentist, who can check for a sharp edge.{' '}
+            <SourceCitation ids={['nhs']} />
           </p>
           <ul className="mt-2">
             {nearby.slice(0, 5).map((other) => {
