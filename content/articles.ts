@@ -12,6 +12,8 @@
  * Keep it under fifty words: it is what a featured snippet or an AI overview
  * lifts, and anything longer gets truncated mid-sentence.
  */
+import type { ArticleSourceId } from './sources';
+
 export type Article = {
   slug: string;
   title: string;
@@ -28,6 +30,12 @@ export type Article = {
   updated: string;
   /** Question-shaped headings this page is written to answer, for FAQ markup. */
   faqs?: Array<{ question: string; answer: string }>;
+  /**
+   * The published sources behind the page's medical claims, from
+   * `content/sources.ts`. Required: a health article with nothing to cite has
+   * nothing to say yet.
+   */
+  sources: ArticleSourceId[];
   /**
    * Written, routed, and not published: kept out of the sitemap, the index and
    * `llms.txt`, and served `noindex`. The one page in the plan that needs a
@@ -48,6 +56,12 @@ export const ARTICLES: Article[] = [
       'Most canker sores close in 7 to 14 days. Past two weeks at the same width, or three weeks at all, get it examined, and bring two dated measurements.',
     published: '2026-09-17',
     updated: '2026-09-17',
+    sources: [
+      'nhs-mouth-ulcers',
+      'medlineplus-canker-sore',
+      'nhs-mouth-cancer-symptoms',
+      'tarakji-2015'
+    ],
     faqs: [
       {
         question: 'How long is too long for a canker sore?',
@@ -57,12 +71,12 @@ export const ARTICLES: Article[] = [
       {
         question: 'Why is my canker sore not healing?',
         answer:
-          'The commonest reason is that it is healing and you cannot see it. A crater fills in from the edges by a millimetre or so a day, which is invisible to memory and obvious against a ruler. The next commonest is that something keeps reopening it \u2014 a tooth edge, a bracket, a denture rim, or a tongue that will not leave it alone \u2014 so the wound restarts rather than continues.'
+          'The commonest reason is that it is healing and you cannot see it. A crater fills in from the edges by well under a millimetre a day, which is invisible to memory and obvious against a ruler. The next commonest is that something keeps reopening it \u2014 a tooth edge, a bracket, a denture rim, or a tongue that will not leave it alone \u2014 so the wound restarts rather than continues.'
       },
       {
         question: 'Why do canker sores take so long to heal?',
         answer:
-          'Because a mouth ulcer is an open wound in tissue that is used several thousand times a day, kept wet, and disturbed by every meal. Healing is the crater filling in from its edges, so the time it takes is set mostly by how wide it got: filling a 10mm crater is more work than filling a 3mm one.'
+          'Because a mouth ulcer is an open wound in tissue that is in constant use, kept wet, and disturbed by every meal. Healing is the crater filling in from its edges, so the time it takes is set mostly by how wide it got: filling a 10mm crater is more work than filling a 3mm one.'
       },
       {
         question: 'Should I see a dentist or a doctor about a mouth ulcer?',
@@ -81,16 +95,22 @@ export const ARTICLES: Article[] = [
     title: 'Stress and canker sores: what a log can and cannot prove',
     heading: 'Stress, and what a log can and cannot prove',
     answer:
-      'Stress is the most commonly reported trigger for canker sores, and no article can tell you whether it caused yours. That is answerable only across several sores, the three days before each, and how often your ordinary days are stressful too.',
+      'Stress is a widely reported trigger for canker sores, and no article can tell you whether it caused yours. That is answerable only across several sores, the three days before each, and how often your ordinary days are stressful too.',
     metaDescription:
-      'Stress is the most reported canker sore trigger, but only a log can test it: several sores, the days before each, and how often normal days are stressful.',
+      'Stress is a widely reported canker sore trigger, but only a log can test it: several sores, the days before each, and how often normal days are stressful.',
     published: '2026-09-17',
     updated: '2026-09-17',
+    sources: [
+      'nhs-mouth-ulcers',
+      'medlineplus-canker-sore',
+      'preeti-2011',
+      'slebioda-2014'
+    ],
     faqs: [
       {
         question: 'Can stress cause canker sores?',
         answer:
-          'Stress is the trigger people report most often, and it is the one most consistently associated with outbreaks in studies of recurrent aphthous ulcers. Association is not the same as cause, and neither is enough to tell an individual that stress is behind theirs \u2014 it makes stress a reasonable thing to test in your own record rather than an established explanation for your sores.'
+          'Stress is one of the triggers named most often, and reviews of recurrent aphthous ulcers list it as a factor linked to flare-ups, while cautioning that it may act as a trigger or modifier rather than a cause. Association is not the same as cause, and neither is enough to tell an individual that stress is behind theirs \u2014 it makes stress a reasonable thing to test in your own record rather than an established explanation for your sores.'
       },
       {
         question: 'Why does stress seem to come before every one of mine?',
@@ -100,7 +120,7 @@ export const ARTICLES: Article[] = [
       {
         question: 'How long after stress does a canker sore appear?',
         answer:
-          'Usually one to three days, which is what makes it so hard to spot from memory. The day the pain shows up is not the day that mattered, so the stressful stretch people blame is frequently the wrong one and the relevant day has already been forgotten.'
+          'There is no well-established figure, which is part of what makes it so hard to spot from memory. Canker Core looks at the three days before each sore for that reason. The day the pain shows up is not the day that mattered, so the stressful stretch people blame is frequently the wrong one and the relevant day has already been forgotten.'
       },
       {
         question: 'Can reducing stress stop canker sores?',
@@ -119,16 +139,23 @@ export const ARTICLES: Article[] = [
     title: 'Canker sores and your period: do yours track your cycle?',
     heading: 'Canker sores and your cycle',
     answer:
-      'Some people get canker sores at the same point in every cycle and most do not. It is one of the few trigger questions with a clean test, because cycle day is knowable for every sore \u2014 three or four cycles of dates settle what memory cannot.',
+      'Some people get canker sores at the same point in every cycle, and studies disagree on how common that is. It is one of the few trigger questions with a clean test, because cycle day is knowable for every sore \u2014 three or four cycles of dates settle what memory cannot.',
     metaDescription:
-      'Some people get canker sores at the same point in every cycle; most do not. Three or four cycles of dated sores settle it where memory cannot.',
+      'Some people get canker sores at the same point in every cycle. Three or four cycles of dated sores show whether you do, where memory cannot.',
     published: '2026-09-17',
     updated: '2026-09-17',
+    sources: [
+      'nhs-mouth-ulcers',
+      'medlineplus-canker-sore',
+      'preeti-2011',
+      'slebioda-2014',
+      'mccartan-1992'
+    ],
     faqs: [
       {
         question: 'Can your period cause canker sores?',
         answer:
-          'A minority of people who get recurrent canker sores get them in a consistent relationship to their cycle, most often in the week before a period. It is not the usual pattern, and the general finding does not tell you whether you are one of them \u2014 only your own dates do.'
+          'Some people who get recurrent canker sores get them in a consistent relationship to their cycle, and some studies link flare-ups to the stretch before a period, while a review found no association established. The general finding does not tell you whether you are one of them \u2014 only your own dates do.'
       },
       {
         question: 'When in the cycle do they usually appear?',
@@ -143,12 +170,12 @@ export const ARTICLES: Article[] = [
       {
         question: 'Do hormonal contraceptives change them?',
         answer:
-          'Reports go in both directions and there is no reliable general answer, which makes a starting or stopping date one of the more informative things to have in a log. A rate that changes clearly a couple of months either side of that date is the sort of before-and-after nothing else in this subject offers.'
+          'Some reviews report fewer ulcers in women taking hormonal contraceptives, but the evidence is thin and there is no reliable general answer, which makes a starting or stopping date one of the more informative things to have in a log. A rate that changes clearly a couple of months either side of that date is the sort of before-and-after nothing else in this subject offers.'
       },
       {
         question: 'Is it the hormones or something else in that week?',
         answer:
-          'That is the honest difficulty. The premenstrual week tends to carry poorer sleep, more stress and different eating along with the hormonal change, and a log that records those as well is the only way to see whether the cycle is doing the work or merely keeping company with whatever is.'
+          'That is the honest difficulty. For many people the premenstrual week also carries poorer sleep, more stress and different eating along with the hormonal change, and a log that records those as well is the only way to see whether the cycle is doing the work or merely keeping company with whatever is.'
       }
     ]
   },
@@ -157,16 +184,22 @@ export const ARTICLES: Article[] = [
     title: 'A canker sore getting bigger: when growing is normal',
     heading: 'It is getting bigger',
     answer:
-      'Growing in the first three days is what canker sores do: they open, widen, then stop by about day four. Widening after that is the one size change worth acting on. Pain is not a size measurement \u2014 only two widths, two days apart, are.',
+      'Growing over the first few days is what canker sores do: they open, widen, then stop. Widening after about day four is, as a rule of thumb, the size change worth acting on. Pain is not a size measurement \u2014 only two widths, two days apart, are.',
     metaDescription:
-      'Canker sores widen for their first three days and stop by about day four. Growth after that is worth acting on, and only two dated widths show it.',
+      'Canker sores widen over their first few days, then stop. Growth after about day four is worth acting on, and only two dated widths show it.',
     published: '2026-09-17',
     updated: '2026-09-17',
+    sources: [
+      'medlineplus-canker-sore',
+      'nhs-mouth-ulcers',
+      'tarakji-2015',
+      'preeti-2011'
+    ],
     faqs: [
       {
         question: 'Is it normal for a canker sore to get bigger?',
         answer:
-          'In the first three days, yes, and it is the single most common reason people decide something has gone wrong when nothing has. An ulcer opens as a small crater and widens as the surface breaks down around it, reaching its full size at roughly day three or four before it starts filling in from the edges.'
+          'In the first three days, yes, and it is the single most common reason people decide something has gone wrong when nothing has. An ulcer opens as a small crater and widens as the surface breaks down around it, reaching its full size within the first few days before it starts filling in from the edges.'
       },
       {
         question: 'When should I worry about a canker sore getting bigger?',
@@ -176,12 +209,12 @@ export const ARTICLES: Article[] = [
       {
         question: 'How big do canker sores get?',
         answer:
-          'Most stay under 5mm and close in about a week. Between 5mm and 10mm is still the ordinary minor kind, just wider, and usually takes 10 to 14 days. Over 10mm is the uncommon major kind, which is slower, can last weeks, and is worth showing to a dentist.'
+          'Most are under 1cm across, typically about 4 to 5mm, and heal in 10 to 14 days without scarring. Over 10mm is the uncommon major kind, which is deeper and slower, can last up to six weeks, may scar, and is worth showing to a dentist.'
       },
       {
         question: 'Why does it feel bigger than it looks?',
         answer:
-          'Because pain tracks where a sore is far more than how wide it is. A 3mm ulcer where your teeth close on it hurts more than a broad shallow one on the inside of a cheek, and pain peaks in the first three days and fades well before the crater closes. Feeling worse and getting bigger are separate events that happen to overlap early on.'
+          'Because pain tracks where a sore is far more than how wide it is. A 3mm ulcer where your teeth close on it hurts more than a broad shallow one on the inside of a cheek, and pain usually eases within a few days, well before the crater closes. Feeling worse and getting bigger are separate events that happen to overlap early on.'
       },
       {
         question: 'How do I know whether it is actually growing?',
@@ -195,11 +228,24 @@ export const ARTICLES: Article[] = [
     title: 'A sore at the back of the mouth, or on a tonsil',
     heading: 'A sore at the back of the mouth',
     answer:
-      'An ulcer at the back of the mouth can be a canker sore, but one on a tonsil often is not. Canker sores favour the soft palate and the arches beside the tonsil, arrive without a fever, and close in 7 to 14 days. A fever changes the question.',
+      'An ulcer at the back of the mouth can be a canker sore, but one on a tonsil often is not. Canker sores favour the soft palate and the arches beside the tonsil, arrive without a fever, and usually close within two weeks. A fever changes the question.',
     metaDescription:
-      'An ulcer at the back of the mouth can be a canker sore; one on a tonsil often is not. Canker sores come without a fever and close in 7 to 14 days.',
+      'An ulcer at the back of the mouth can be a canker sore; one on a tonsil often is not. Canker sores come without a fever and heal within two weeks.',
     published: '2026-10-12',
     updated: '2026-10-12',
+    sources: [
+      'nhs-mouth-ulcers',
+      'nhs-sore-throat',
+      'nhs-tonsillitis',
+      'cdc-strep-throat',
+      'medlineplus-herpangina',
+      'nhs-hand-foot-mouth',
+      'nhs-glandular-fever',
+      'medlineplus-herpetic-stomatitis',
+      'nhs-meningitis',
+      'medlineplus-canker-sore',
+      'tarakji-2015'
+    ],
     faqs: [
       {
         question: 'Can you get a canker sore in your throat?',
@@ -209,7 +255,7 @@ export const ARTICLES: Article[] = [
       {
         question: 'Is a white spot on my tonsil a canker sore?',
         answer:
-          'Often it is not. White or yellow material sitting in the pits of a tonsil is usually either the coating of a throat infection or a tonsil stone, neither of which is an ulcer. An ulcer is a break in the surface — a crater with an edge. A coating wipes or lifts; a crater does not.'
+          'Often it is not. White or yellow spots on a tonsil are often the patches of a throat infection, or a tonsil stone, neither of which is an ulcer. An ulcer is a break in the surface — a crater with an edge. A coating wipes or lifts; a crater does not.'
       },
       {
         question: 'Is it a canker sore or tonsillitis?',
@@ -219,12 +265,12 @@ export const ARTICLES: Article[] = [
       {
         question: 'How long should a sore at the back of the mouth take?',
         answer:
-          'If it is a canker sore, the same 7 to 14 days as anywhere else, with the pain worst in the first three days. Anything at the back of the mouth that has not healed within three weeks should be looked at, whatever it looks like.'
+          'If it is a canker sore, the same week or two as anywhere else, with the pain easing within a few days. Anything at the back of the mouth that has not healed within three weeks should be looked at, whatever it looks like.'
       },
       {
         question: 'When should I see someone about a sore throat?',
         answer:
-          'The same week for a fever, swollen glands, pain on swallowing, or pain on one side lasting more than a few days. The same day for trouble breathing or swallowing your own saliva, a muffled voice, drooling, severe pain on one side with difficulty opening your mouth, or a stiff neck.'
+          'Soon for a fever, swollen glands, a sore throat that has not improved after a week, or a sore near the back of your throat that is not like ulcers you have had before. The same day for trouble breathing or swallowing, drooling, difficulty speaking or opening your mouth, a severe sore throat that is quickly getting worse, or a stiff neck with a fever.'
       }
     ]
   },
@@ -238,6 +284,14 @@ export const ARTICLES: Article[] = [
       'A sore on the gum is often not an ordinary canker sore. Gum is bound to bone, so a sore there usually has an edge holding it open. Find the tooth.',
     published: '2026-09-19',
     updated: '2026-09-19',
+    sources: [
+      'nhs-mouth-ulcers',
+      'medlineplus-canker-sore',
+      'nhs-dental-abscess',
+      'medlineplus-herpetic-stomatitis',
+      'tarakji-2015',
+      'preeti-2011'
+    ],
     faqs: [
       {
         question: 'Can you get a canker sore on your gums?',
@@ -257,12 +311,12 @@ export const ARTICLES: Article[] = [
       {
         question: 'Is a sore on my gum a canker sore or an abscess?',
         answer:
-          'An ulcer is a shallow crater with a pale floor, and the gum around it looks normal. An abscess is swelling rather than a crater — a bump, often with throbbing that keeps time with your pulse, a bad taste, or a tooth that has become tender to bite on. Swelling and throbbing are a dentist this week, not a fortnight of waiting.'
+          'An ulcer is a shallow crater with a pale floor, and the gum around it looks normal. An abscess is swelling rather than a crater — a bump, often with intense pain, a bad taste, sensitivity to hot or cold, or a swollen face or jaw. That needs a dentist urgently, not a fortnight of waiting.'
       },
       {
         question: 'How long does a sore on the gum line take to heal?',
         answer:
-          'On its own, the same 7 to 14 days as anywhere else in the mouth. Held against a sharp edge, it heals on that edge’s schedule instead, which is why a gum sore can seem to last for months when what is really happening is that the same few millimetres keep reopening.'
+          'On its own, the same week or two as anywhere else in the mouth. Held against a sharp edge, it heals on that edge’s schedule instead, which is why a gum sore can seem to last for months when what is really happening is that the same few millimetres keep reopening.'
       }
     ]
   },
@@ -271,11 +325,18 @@ export const ARTICLES: Article[] = [
     title: 'Canker sore vs cold sore: how to tell which one you have',
     heading: 'Canker sore or cold sore?',
     answer:
-      'Canker sores are inside the mouth, on tissue that moves — inner lip, cheek, tongue. Cold sores are on the lip border or the skin outside it, and blister before they crust. Canker sores are not contagious and not viral; cold sores are both.',
+      'Canker sores are inside the mouth, on tissue that moves — inner lip, cheek, tongue. Cold sores are on the lip border or the skin outside it, and blister before they crust. Canker sores are not contagious and not caused by a virus; cold sores are both.',
     metaDescription:
       'Canker sores are inside the mouth and not contagious. Cold sores sit on the lip border, blister then crust, and are viral and contagious.',
     published: '2026-09-18',
     updated: '2026-09-18',
+    sources: [
+      'nhs-cold-sores',
+      'medlineplus-oral-herpes',
+      'nhs-mouth-ulcers',
+      'medlineplus-canker-sore',
+      'tarakji-2015'
+    ],
     faqs: [
       {
         question:
@@ -296,12 +357,12 @@ export const ARTICLES: Article[] = [
       {
         question: 'Are canker sores contagious?',
         answer:
-          'No. You cannot catch a canker sore from anyone or give one to anyone — not by kissing, not by sharing a drink or a fork. A cold sore is contagious, and most so while it is blistered or weeping.'
+          'No. You cannot catch a canker sore from anyone or give one to anyone — not by kissing, not by sharing a drink or a fork. A cold sore is contagious from the first tingle until it has fully healed.'
       },
       {
         question: 'How long does a cold sore last compared with a canker sore?',
         answer:
-          'A cold sore usually runs about 7 to 10 days from tingle to healed skin. A canker sore takes 7 to 14 days, and a large one longer. Both hurt most early and both improve well before they look closed.'
+          'A cold sore usually goes in one to two weeks and should start to heal within ten days. A canker sore takes a week or two, and a large one longer. Both tend to hurt most early and improve before they look closed.'
       }
     ]
   },
@@ -315,6 +376,15 @@ export const ARTICLES: Article[] = [
       'No. Canker sores are not caused by the herpes virus and are not contagious. The cold sore on the lip border is the one that is herpes.',
     published: '2026-09-18',
     updated: '2026-09-18',
+    sources: [
+      'medlineplus-canker-sore',
+      'medlineplus-herpetic-stomatitis',
+      'medlineplus-oral-herpes',
+      'nhs-cold-sores',
+      'nhs-mouth-ulcers',
+      'tarakji-2015',
+      'preeti-2011'
+    ],
     faqs: [
       {
         question: 'Are canker sores herpes?',
@@ -325,7 +395,7 @@ export const ARTICLES: Article[] = [
         question:
           'Can you catch a canker sore from kissing or sharing a drink?',
         answer:
-          'No. There is nothing infectious in a canker sore, so kissing, sharing a glass, a fork or a toothbrush does not pass one on. A cold sore is a different matter and is most contagious while it is blistered or weeping.'
+          'No. There is nothing infectious in a canker sore, so kissing, sharing a glass, a fork or a toothbrush does not pass one on. A cold sore is a different matter: it is contagious from the first tingle until it has fully healed.'
       },
       {
         question: 'Can herpes cause sores inside the mouth?',
@@ -349,6 +419,13 @@ export const ARTICLES: Article[] = [
       'Sores that return to one spot point at something local, like a sharp tooth or a bracket. Sores anywhere point at whole-mouth triggers. A map tells which.',
     published: '2026-09-18',
     updated: '2026-09-18',
+    sources: [
+      'nhs-mouth-ulcers',
+      'medlineplus-canker-sore',
+      'tarakji-2015',
+      'preeti-2011',
+      'slebioda-2014'
+    ],
     faqs: [
       {
         question: 'Why do I keep getting canker sores in my mouth?',
@@ -377,31 +454,37 @@ export const ARTICLES: Article[] = [
     title: 'Canker sore stages: what each one looks like, drawn',
     heading: 'The stages of a canker sore, drawn',
     answer:
-      'A canker sore runs through five stages: a day or two of tingling before anything shows, two to three days of the ulcer opening and hurting most, a few days at full width, several days filling in from the edges, then closed tissue by day 10 to 14.',
+      'A canker sore runs through five stages: often a tingle before anything shows, the ulcer opening and hurting most, a few days at full width, then filling in from the edges until it closes, usually within 10 to 14 days.',
     metaDescription:
-      'Five canker sore stages, drawn: tingling, opening and peak pain, full width, filling in from the edges, then closed tissue by day 10 to 14.',
+      'Five canker sore stages, drawn: tingling, opening and peak pain, full width, filling in from the edges, then closed, usually within 10 to 14 days.',
     published: '2026-09-18',
     updated: '2026-09-18',
+    sources: [
+      'medlineplus-canker-sore',
+      'nhs-mouth-ulcers',
+      'tarakji-2015',
+      'preeti-2011'
+    ],
     faqs: [
       {
         question: 'What are the stages of a canker sore?',
         answer:
-          'Prodrome, ulceration, peak, granulation, and healed. The tingle comes a day or two before anything is visible; the crater opens and hurts most over days one to three; it sits at full width around days four to six; it fills in from the edges through day ten; and the tissue is closed by day ten to fourteen.'
+          'Prodrome, ulceration, peak, granulation, and healed. A tingle can come before anything is visible; the crater opens and hurts most; it sits at full width for a few days; it fills in from the edges; and the tissue is usually closed within 10 to 14 days.'
       },
       {
         question: 'How long does each stage of a canker sore last?',
         answer:
-          'Roughly: one to two days of tingling, two to three days of the sore opening, two to three days at full size, three to four days filling in. A minor sore is closed inside two weeks.'
+          'No source publishes a length for each stage, so treat any split as a sketch: a short tingle, a few days opening, a few days at full size, then several days filling in. The published figure is the whole: a minor sore usually heals in 10 to 14 days.'
       },
       {
         question: 'What does a canker sore look like when it first starts?',
         answer:
-          'Usually like nothing. The first stage is felt rather than seen — a tingle or a tight spot. A small pale bump or a patch of redness may appear a few hours before the crater opens.'
+          'Usually like nothing. The first stage is felt rather than seen — a tingle or a tight spot. A small pale bump or a patch of redness may appear before the crater opens.'
       },
       {
         question: 'Does a canker sore turn white when it is healing?',
         answer:
-          'No. The white or yellow floor is there from the moment the ulcer opens; it is fibrin, not new tissue. What signals healing is that white area getting smaller, not its appearance.'
+          'No. The white or yellow floor is there from the moment the ulcer opens; it is a fibrin-rich membrane, not new tissue. What signals healing is that white area getting smaller, not its appearance.'
       }
     ]
   },
@@ -410,21 +493,27 @@ export const ARTICLES: Article[] = [
     title: 'How long do canker sores last? A day-by-day timeline',
     heading: 'How long a canker sore actually lasts',
     answer:
-      'Most canker sores heal in 7 to 14 days. A small one under 5mm is usually gone in about a week; a larger one can take two weeks or more. Pain peaks in the first three days and fades well before the sore closes.',
+      'Most canker sores heal in 7 to 14 days. Most are under 1cm across and close within two weeks; one over 1cm can take up to six weeks. Pain usually eases within a few days, well before the sore closes.',
     metaDescription:
-      'Most canker sores heal in 7 to 14 days. One under 5mm usually goes in about a week. Pain peaks in the first three days and fades before the sore closes.',
+      'Most canker sores heal in 7 to 14 days; most are under 1cm across. Pain usually eases within a few days, well before the sore closes.',
     published: '2026-09-18',
     updated: '2026-09-18',
+    sources: [
+      'nhs-mouth-ulcers',
+      'medlineplus-canker-sore',
+      'tarakji-2015',
+      'preeti-2011'
+    ],
     faqs: [
       {
         question: 'How long does a canker sore last?',
         answer:
-          'Seven to fourteen days for most people. Sores under 5mm across typically close in about a week; larger ones take two weeks or longer.'
+          'Seven to fourteen days for most people. Ulcers under 1cm across usually heal within two weeks; ulcers over 1cm can take up to six weeks.'
       },
       {
         question: 'How long does canker sore pain last?',
         answer:
-          'Pain usually peaks within the first three days and eases from day four onward, well before the sore has finished closing. Pain fading is not the same as healing.'
+          'Pain usually eases within a few days and often goes in 7 to 10 days, while complete healing can take one to three weeks. Pain fading is not the same as healing.'
       },
       {
         question: 'When is a canker sore lasting too long?',
@@ -443,6 +532,7 @@ export const ARTICLES: Article[] = [
       'You cannot tell from one look. A healing canker sore narrows, its edge pales and it hurts less. Measure its width twice, two days apart, and compare.',
     published: '2026-09-18',
     updated: '2026-09-18',
+    sources: ['medlineplus-canker-sore', 'nhs-mouth-ulcers', 'tarakji-2015'],
     faqs: [
       {
         question: 'How do you know when a canker sore is healing?',
@@ -452,7 +542,7 @@ export const ARTICLES: Article[] = [
       {
         question: 'Do canker sores get worse before they get better?',
         answer:
-          'Often, yes. A sore usually grows and hurts most over the first two to three days, then holds steady before it starts closing. Getting worse early is normal; getting worse after day four is not.'
+          'Often, yes. A sore commonly widens and hurts most over its first few days, then holds steady before it starts closing. Getting worse early is normal; still getting worse after about day four is, as a rule of thumb, worth having looked at.'
       },
       {
         question: 'What does a healing canker sore look like?',

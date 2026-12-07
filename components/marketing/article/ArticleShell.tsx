@@ -6,8 +6,10 @@ import {
   articleImages
 } from '@/components/seo/article-schema';
 import { JsonLd } from '@/components/seo/JsonLd';
+import ExternalLink from '@/components/ui/Footer/ExternalLink';
 import { Button } from '@/components/ui/button';
 import { articleBySlug } from '@/content/articles';
+import { ARTICLE_SOURCES } from '@/content/sources';
 import { getURL } from '@/utils/helpers';
 
 const formatDate = (iso: string) =>
@@ -49,7 +51,15 @@ export function ArticleHeader({ slug }: { slug: string }) {
           author: articleAuthor,
           mainEntityOfPage: url,
           publisher: { '@id': getURL('#organization') },
-          inLanguage: 'en'
+          inLanguage: 'en',
+          citation: article.sources.map((id) => {
+            const source = ARTICLE_SOURCES[id];
+            return {
+              '@type': 'CreativeWork',
+              name: source.title,
+              url: source.url
+            };
+          })
         }}
       />
       <JsonLd schema={articleBreadcrumbSchema(article)} />
@@ -93,8 +103,16 @@ export function ArticleHeader({ slug }: { slug: string }) {
   );
 }
 
+const linkClass =
+  'focus-ring tap-target rounded-sm font-semibold text-primary underline underline-offset-2';
+
 /**
- * The bottom of an article: the disclaimer, then the one thing to do next.
+ * The bottom of an article: its sources, the disclaimer, then the one thing
+ * to do next.
+ *
+ * The sources come first because they belong to the text above them: a
+ * reader checking a figure should find where it came from before anything
+ * asks them to sign up.
  *
  * The disclaimer is above the call to action deliberately. It is not
  * boilerplate to be scrolled past — on a page about whether something in your
@@ -102,9 +120,47 @@ export function ArticleHeader({ slug }: { slug: string }) {
  * what we are offering, and putting it after the button would read as fine
  * print.
  */
-export function ArticleFooter() {
+export function ArticleFooter({ slug }: { slug?: string } = {}) {
+  // The mouth map borrows this footer without being an article, so it has
+  // no registry entry and no sources block.
+  const article = slug ? articleBySlug(slug) : undefined;
+  if (slug && !article)
+    throw new Error(`No registry entry for article "${slug}"`);
+
   return (
     <div className="mt-16 space-y-6">
+      {article && (
+        <section aria-labelledby="article-sources">
+          <h2 id="article-sources" className="text-subhead">
+            Sources
+          </h2>
+          {/* Titles are long and some are journal papers, so each wraps
+            freely; the gap keeps neighbouring links' hit areas apart. */}
+          <ol className="mt-3 space-y-3 text-sm">
+            {article.sources.map((id) => {
+              const source = ARTICLE_SOURCES[id];
+              return (
+                <li key={id} className="min-w-0 break-words">
+                  <ExternalLink href={source.url} className={linkClass}>
+                    {source.title}
+                  </ExternalLink>
+                  <span className="block text-muted-foreground">
+                    {source.publisher}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-4 text-sm text-muted-foreground">
+            The app&rsquo;s own health guidance is sourced on{' '}
+            <Link href="/sources" className={linkClass}>
+              Health sources
+            </Link>
+            .
+          </p>
+        </section>
+      )}
+
       <p className="rounded-lg border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
         Canker Core is a log, not a diagnosis. Nothing here is medical advice. A
         sore that has not started shrinking after two weeks, keeps coming back

@@ -26,7 +26,8 @@ describe('groupedArticles', () => {
       heading: 'New',
       answer: 'New.',
       published: '2026-10-28',
-      updated: '2026-10-28'
+      updated: '2026-10-28',
+      sources: ['nhs-mouth-ulcers']
     };
     const groups = groupedArticles([...PUBLISHED_ARTICLES, stray]);
     expect(groups.at(-1)!.articles.map((a) => a.slug)).toContain(
