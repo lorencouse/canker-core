@@ -11,7 +11,9 @@ import {
 import { pageMetadata } from '@/utils/page-metadata';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Writing',
+  // The visible label stays "Writing"; the <title> says what is here,
+  // because that is what a search result shows and what people search for.
+  title: 'Canker sore articles',
   description:
     'What the course of a mouth ulcer actually looks like — how long one lasts, how to tell whether it is healing, and what the pattern of them means.',
   path: '/blog'

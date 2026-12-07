@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 
 import Kanko from '@/components/kanko/Kanko';
 import type { KankoMood } from '@/components/kanko/moods';
@@ -8,6 +10,7 @@ import StartButton from '@/components/marketing/StartButton';
 import StoreBadges from '@/components/marketing/StoreBadges';
 import TodayPhone from '@/components/marketing/TodayPhone';
 import { JsonLd, softwareApplicationSchema } from '@/components/seo/JsonLd';
+import { PUBLISHED_ARTICLES } from '@/content/articles';
 import { APP_STORE_URL } from '@/utils/app-stores';
 import { DEFAULT_DESCRIPTION, pageMetadata } from '@/utils/page-metadata';
 
@@ -45,6 +48,18 @@ const TIMELINE: {
     mood: 'magnify'
   }
 ];
+
+/**
+ * The three hub articles, one per reason people search. The homepage is the
+ * strongest page on the site, and without these it linked to no article at
+ * all, so none of its weight reached the writing. Slugs rather than copied
+ * headings, so an article's H1 is written in one place.
+ */
+const COMMON_QUESTIONS = [
+  'is-my-canker-sore-healing',
+  'how-long-do-canker-sores-last',
+  'why-do-i-keep-getting-canker-sores'
+].flatMap((slug) => PUBLISHED_ARTICLES.find((a) => a.slug === slug) ?? []);
 
 export default function HomePage() {
   return (
@@ -143,6 +158,43 @@ export default function HomePage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section
+        aria-labelledby="common-questions"
+        className="container py-8 sm:py-12"
+      >
+        <div className="flex items-end justify-between gap-4">
+          <h2 id="common-questions" className="min-w-0 text-section">
+            Common questions
+          </h2>
+          <Link
+            href="/blog"
+            className="tap-target shrink-0 text-sm font-semibold text-primary underline decoration-primary/35 underline-offset-4 hover:decoration-primary"
+          >
+            All articles
+          </Link>
+        </div>
+        {/* Whole rows are the link, so each is an easy thumb target on a
+            phone; on wider screens they sit side by side as three cards. */}
+        <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+          {COMMON_QUESTIONS.map((article) => (
+            <li key={article.slug} className="min-w-0">
+              <Link
+                href={`/blog/${article.slug}`}
+                className="group flex h-full min-h-11 items-center justify-between gap-3 rounded-worksheet border border-border bg-card px-5 py-4 transition-colors hover:border-primary"
+              >
+                <span className="min-w-0 text-subhead group-hover:text-primary">
+                  {article.heading}
+                </span>
+                <ArrowRight
+                  aria-hidden
+                  className="size-5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="container pb-8">
