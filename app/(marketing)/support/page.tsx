@@ -3,13 +3,14 @@ import Link from 'next/link';
 
 import SourceCitation from '@/components/health/SourceCitation';
 import Prose from '@/components/marketing/Prose';
+import { NATIVE_PLATFORMS_PHRASE } from '@/utils/app-stores';
+import { pageMetadata } from '@/utils/page-metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Support',
-  description:
-    'How to get help with Canker Core, the website and the iPhone and Android apps.',
-  alternates: { canonical: '/support' }
-};
+  description: `How to get help with Canker Core, on the website or in the native app for ${NATIVE_PLATFORMS_PHRASE}.`,
+  path: '/support'
+});
 
 const linkClass = 'text-primary hover:underline';
 

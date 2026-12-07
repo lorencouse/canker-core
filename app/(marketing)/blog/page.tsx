@@ -8,13 +8,14 @@ import {
   groupedArticles,
   type WritingGroup
 } from '@/components/marketing/writing-groups';
+import { pageMetadata } from '@/utils/page-metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Writing',
   description:
     'What the course of a mouth ulcer actually looks like — how long one lasts, how to tell whether it is healing, and what the pattern of them means.',
-  alternates: { canonical: '/blog' }
-};
+  path: '/blog'
+});
 
 /**
  * Each question carries a drawing from the articles it leads to: the stages

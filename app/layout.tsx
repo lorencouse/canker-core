@@ -14,6 +14,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import TimeZoneCookie from '@/components/time-zone/TimeZoneCookie';
 import { getURL } from '@/utils/helpers';
 import { navModeScript } from '@/utils/nav-mode';
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE } from '@/utils/page-metadata';
 import '@/styles/main.css';
 
 /*
@@ -40,31 +41,26 @@ const sans = Nunito({
 export const metadata: Metadata = {
   metadataBase: new URL(getURL()),
   title: {
-    default: 'Canker Core — track mouth sores and see whether they are healing',
+    default: DEFAULT_TITLE,
     template: '%s · Canker Core'
   },
-  description:
-    'Mark where a canker sore is on a mouth map, log its size and pain each day, and see whether it is actually healing.',
+  description: DEFAULT_DESCRIPTION,
   applicationName: 'Canker Core',
   // Every page's canonical is resolved against metadataBase, so a page only
   // has to declare its own path. Without this the app is reachable at more
   // than one host — the sslip staging domain, www — and the ranking signals
   // split across them.
   alternates: { canonical: '/' },
+  // No url, title or description here: every page that sets none would
+  // inherit the home page's, and share as the home page. Public pages build
+  // their own through pageMetadata (utils/page-metadata.ts).
   openGraph: {
     type: 'website',
     siteName: 'Canker Core',
-    locale: 'en_US',
-    url: '/',
-    title: 'Canker Core — track mouth sores and see whether they are healing',
-    description:
-      'Mark where a canker sore is on a mouth map, log its size and pain each day, and see whether it is actually healing.'
+    locale: 'en_US'
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Canker Core — track mouth sores and see whether they are healing',
-    description:
-      'Mark where a canker sore is on a mouth map, log its size and pain each day, and see whether it is actually healing.'
+    card: 'summary_large_image'
   },
   appleWebApp: {
     capable: true,

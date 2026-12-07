@@ -4,15 +4,11 @@ import {
 } from '@/components/marketing/article/ArticleShell';
 import CompareLesions from '@/components/marketing/diagrams/CompareLesions';
 import EmbedComparison from '@/components/marketing/diagrams/EmbedComparison';
-import { articleBySlug } from '@/content/articles';
+import { articleMetadata } from '@/utils/page-metadata';
 
 export const slug = 'canker-sore-vs-cold-sore';
 
-export const metadata = {
-  title: articleBySlug(slug).title,
-  description: articleBySlug(slug).answer,
-  alternates: { canonical: `/blog/${slug}` }
-};
+export const metadata = articleMetadata(slug);
 
 <ArticleHeader slug={slug} />
 

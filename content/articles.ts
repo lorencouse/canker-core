@@ -8,7 +8,7 @@
  * diff and the dates cannot drift to "whenever the build ran".
  *
  * `answer` is the direct answer the page leads with, repeated here because it
- * is also the meta description and the FAQ answer in the structured data.
+ * is also the FAQ answer in the structured data and the line in `llms.txt`.
  * Keep it under fifty words: it is what a featured snippet or an AI overview
  * lifts, and anything longer gets truncated mid-sentence.
  */
@@ -18,6 +18,12 @@ export type Article = {
   /** The <title> and H1 can differ; this is the H1. */
   heading: string;
   answer: string;
+  /**
+   * The meta description, when `answer` runs past what a search result
+   * shows: about 155 characters, after which Google and Bing truncate it.
+   * Same answer-first content, shorter; `answer` stays the standfirst.
+   */
+  metaDescription?: string;
   published: string;
   updated: string;
   /** Question-shaped headings this page is written to answer, for FAQ markup. */
@@ -38,6 +44,8 @@ export const ARTICLES: Article[] = [
     heading: 'Two weeks, and it is still there',
     answer:
       'Most canker sores close within 7 to 14 days. Past two weeks at the same width, or past three weeks at all, the useful move is an examination rather than another week of waiting \u2014 and two dated measurements are what make that appointment short.',
+    metaDescription:
+      'Most canker sores close in 7 to 14 days. Past two weeks at the same width, or three weeks at all, get it examined, and bring two dated measurements.',
     published: '2026-09-17',
     updated: '2026-09-17',
     faqs: [
@@ -74,6 +82,8 @@ export const ARTICLES: Article[] = [
     heading: 'Stress, and what a log can and cannot prove',
     answer:
       'Stress is the most commonly reported trigger for canker sores, and no article can tell you whether it caused yours. That is answerable only across several sores, the three days before each, and how often your ordinary days are stressful too.',
+    metaDescription:
+      'Stress is the most reported canker sore trigger, but only a log can test it: several sores, the days before each, and how often normal days are stressful.',
     published: '2026-09-17',
     updated: '2026-09-17',
     faqs: [
@@ -110,6 +120,8 @@ export const ARTICLES: Article[] = [
     heading: 'Canker sores and your cycle',
     answer:
       'Some people get canker sores at the same point in every cycle and most do not. It is one of the few trigger questions with a clean test, because cycle day is knowable for every sore \u2014 three or four cycles of dates settle what memory cannot.',
+    metaDescription:
+      'Some people get canker sores at the same point in every cycle; most do not. Three or four cycles of dated sores settle it where memory cannot.',
     published: '2026-09-17',
     updated: '2026-09-17',
     faqs: [
@@ -146,6 +158,8 @@ export const ARTICLES: Article[] = [
     heading: 'It is getting bigger',
     answer:
       'Growing in the first three days is what canker sores do: they open, widen, then stop by about day four. Widening after that is the one size change worth acting on. Pain is not a size measurement \u2014 only two widths, two days apart, are.',
+    metaDescription:
+      'Canker sores widen for their first three days and stop by about day four. Growth after that is worth acting on, and only two dated widths show it.',
     published: '2026-09-17',
     updated: '2026-09-17',
     faqs: [
@@ -182,6 +196,8 @@ export const ARTICLES: Article[] = [
     heading: 'A sore at the back of the mouth',
     answer:
       'An ulcer at the back of the mouth can be a canker sore, but one on a tonsil often is not. Canker sores favour the soft palate and the arches beside the tonsil, arrive without a fever, and close in 7 to 14 days. A fever changes the question.',
+    metaDescription:
+      'An ulcer at the back of the mouth can be a canker sore; one on a tonsil often is not. Canker sores come without a fever and close in 7 to 14 days.',
     published: '2026-10-12',
     updated: '2026-10-12',
     faqs: [
@@ -218,6 +234,8 @@ export const ARTICLES: Article[] = [
     heading: 'A canker sore on the gum line',
     answer:
       'A sore sitting right on the gum is often not an ordinary canker sore. Gum is tough tissue bound down onto bone, and canker sores prefer lining that moves — so one there usually has something holding it there. Find the edge that touches it and the sore follows.',
+    metaDescription:
+      'A sore on the gum is often not an ordinary canker sore. Gum is bound to bone, so a sore there usually has an edge holding it open. Find the tooth.',
     published: '2026-09-19',
     updated: '2026-09-19',
     faqs: [
@@ -254,6 +272,8 @@ export const ARTICLES: Article[] = [
     heading: 'Canker sore or cold sore?',
     answer:
       'Canker sores are inside the mouth, on tissue that moves — inner lip, cheek, tongue. Cold sores are on the lip border or the skin outside it, and blister before they crust. Canker sores are not contagious and not viral; cold sores are both.',
+    metaDescription:
+      'Canker sores are inside the mouth and not contagious. Cold sores sit on the lip border, blister then crust, and are viral and contagious.',
     published: '2026-09-18',
     updated: '2026-09-18',
     faqs: [
@@ -291,6 +311,8 @@ export const ARTICLES: Article[] = [
     heading: 'Are canker sores herpes?',
     answer:
       'No. Canker sores are not caused by the herpes virus and are not contagious, so there is nothing to catch or pass on. The sore people confuse them with is the cold sore on the lip border, which is herpes. Only a clinician can say anything about anyone’s HSV status.',
+    metaDescription:
+      'No. Canker sores are not caused by the herpes virus and are not contagious. The cold sore on the lip border is the one that is herpes.',
     published: '2026-09-18',
     updated: '2026-09-18',
     faqs: [
@@ -323,6 +345,8 @@ export const ARTICLES: Article[] = [
     heading: 'Why you keep getting canker sores',
     answer:
       'Two patterns hide behind that question. Sores that keep returning to one spot usually point at something local — a sharp tooth, a bracket, a cheek you keep catching. Sores that turn up anywhere point at whole-mouth triggers. Telling them apart takes a map and a few dates, not memory.',
+    metaDescription:
+      'Sores that return to one spot point at something local, like a sharp tooth or a bracket. Sores anywhere point at whole-mouth triggers. A map tells which.',
     published: '2026-09-18',
     updated: '2026-09-18',
     faqs: [
@@ -354,6 +378,8 @@ export const ARTICLES: Article[] = [
     heading: 'The stages of a canker sore, drawn',
     answer:
       'A canker sore runs through five stages: a day or two of tingling before anything shows, two to three days of the ulcer opening and hurting most, a few days at full width, several days filling in from the edges, then closed tissue by day 10 to 14.',
+    metaDescription:
+      'Five canker sore stages, drawn: tingling, opening and peak pain, full width, filling in from the edges, then closed tissue by day 10 to 14.',
     published: '2026-09-18',
     updated: '2026-09-18',
     faqs: [
@@ -385,6 +411,8 @@ export const ARTICLES: Article[] = [
     heading: 'How long a canker sore actually lasts',
     answer:
       'Most canker sores heal in 7 to 14 days. A small one under 5mm is usually gone in about a week; a larger one can take two weeks or more. Pain peaks in the first three days and fades well before the sore closes.',
+    metaDescription:
+      'Most canker sores heal in 7 to 14 days. One under 5mm usually goes in about a week. Pain peaks in the first three days and fades before the sore closes.',
     published: '2026-09-18',
     updated: '2026-09-18',
     faqs: [
@@ -411,6 +439,8 @@ export const ARTICLES: Article[] = [
     heading: 'How to tell whether a canker sore is healing',
     answer:
       'You cannot tell from one look. A healing sore gets narrower, its edge softens from angry red to pale pink, and it hurts less. The only reliable test is to measure its width twice, two days apart, and compare.',
+    metaDescription:
+      'You cannot tell from one look. A healing canker sore narrows, its edge pales and it hurts less. Measure its width twice, two days apart, and compare.',
     published: '2026-09-18',
     updated: '2026-09-18',
     faqs: [

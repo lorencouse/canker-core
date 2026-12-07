@@ -4,13 +4,14 @@ import SourceCitation from '@/components/health/SourceCitation';
 import Prose from '@/components/marketing/Prose';
 import ExternalLink from '@/components/ui/Footer/ExternalLink';
 import { HEALTH_GUIDANCE, HEALTH_SOURCES } from '@/utils/health-sources';
+import { pageMetadata } from '@/utils/page-metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Health sources',
   description:
     'Where the health guidance in Canker Core comes from: MedlinePlus and the NHS.',
-  alternates: { canonical: '/sources' }
-};
+  path: '/sources'
+});
 
 const linkClass =
   'focus-ring tap-target rounded-sm font-semibold text-primary underline underline-offset-2';

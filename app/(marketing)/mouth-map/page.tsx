@@ -3,13 +3,14 @@ import Link from 'next/link';
 
 import { ArticleFooter } from '@/components/marketing/article/ArticleShell';
 import MouthMapExplorer from '@/components/marketing/mouth-map/MouthMapExplorer';
+import { pageMetadata } from '@/utils/page-metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Mouth map: where canker sores turn up, site by site',
   description:
     'An interactive map of the mouth. Pick the site your sore is at — lip, cheek, gum, palate, tongue, under the tongue, or the back of the mouth — and read what the tissue there is, what keeps rubbing it, and what a sore there usually does.',
-  alternates: { canonical: '/mouth-map' }
-};
+  path: '/mouth-map'
+});
 
 /**
  * The one landing page on the site, and the hub of everything about place.

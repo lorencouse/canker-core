@@ -1,3 +1,4 @@
+import { OPERATING_SYSTEMS, STORE_URLS } from '@/utils/app-stores';
 import { getURL } from '@/utils/helpers';
 
 /**
@@ -31,7 +32,11 @@ export const organizationSchema = {
   url: getURL(),
   logo: getURL('icons/icon-512.png'),
   description:
-    'Canker Core is a log for mouth ulcers: mark where a sore is, record its size and pain each day, and see whether it is healing.'
+    'Canker Core is a log for mouth ulcers: mark where a sore is, record its size and pain each day, and see whether it is healing.',
+  // Profiles that are verifiably this product's, so an engine can tie the
+  // name to one entity: its store listings and the GitHub profile the
+  // footer credits.
+  sameAs: [...STORE_URLS, 'https://github.com/couselm']
 };
 
 export const webSiteSchema = {
@@ -56,7 +61,8 @@ export const softwareApplicationSchema = {
   name: 'Canker Core',
   url: getURL(),
   applicationCategory: 'HealthApplication',
-  operatingSystem: 'Web, iOS, Android',
+  operatingSystem: OPERATING_SYSTEMS,
+  downloadUrl: STORE_URLS,
   description:
     'Mark where a canker sore is on a mouth map, log its width in millimetres and its pain from 1 to 10 each day, and see whether it is actually shrinking.',
   featureList: [
