@@ -53,7 +53,8 @@ export default function robots(): MetadataRoute.Robots {
         disallow: PRIVATE
       }))
     ],
-    sitemap: getURL('sitemap.xml'),
-    host: getURL()
+    // No `host`: it is a Yandex-only directive that Google ignores, and the
+    // canonical host is already set by every page's canonical URL.
+    sitemap: getURL('sitemap.xml')
   };
 }
