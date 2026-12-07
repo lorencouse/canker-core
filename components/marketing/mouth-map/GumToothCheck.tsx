@@ -139,7 +139,7 @@ export default function GumToothCheck() {
           Run a clean fingertip along their biting edges and then along their
           necks, where the tooth meets the gum, on the side the sore is on.
           Anything that catches a fingernail is catching your gum in exactly the
-          same way several thousand times a day.
+          same way every time you eat or speak.
         </p>
 
         <p className="mt-3 text-muted-foreground">

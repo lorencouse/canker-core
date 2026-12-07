@@ -54,7 +54,7 @@ export const LESIONS: Lesion[] = [
       'Inside the mouth, on tissue that moves: inner lip, cheek, tongue, floor of the mouth.',
     look: 'One shallow round crater with a white or yellow floor inside a red ring. No blister, ever.',
     course:
-      'Opens as an ulcer on day one, widest around day four, closed by day 7 to 14.',
+      'Opens straight as an ulcer, widest within the first few days, closed by day 7 to 14.',
     contagious: 'No. Not viral, not catchable, not passable to anyone.',
     pain: 8,
     widthMm: 5
@@ -63,11 +63,11 @@ export const LESIONS: Lesion[] = [
     key: 'cold',
     name: 'Cold sore',
     where:
-      'On the lip border or the skin just outside it, usually the same spot every time.',
+      'On the lip border or the skin just outside it, and it can come back.',
     look: 'A cluster of small blisters that break together and crust over. Rarely one round crater.',
     course:
-      'Tingle, then blisters within a day, then weeping, then a scab, gone in about 7 to 10 days.',
-    contagious: 'Yes, and most while it is blistered or weeping.',
+      'Tingle, then blisters, then they burst and crust into a scab, gone in 1 to 2 weeks.',
+    contagious: 'Yes, from the first tingle until it has fully healed.',
     pain: 5,
     widthMm: 8
   }
