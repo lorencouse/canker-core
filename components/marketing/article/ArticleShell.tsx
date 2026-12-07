@@ -1,5 +1,10 @@
 import Link from 'next/link';
 
+import {
+  articleAuthor,
+  articleBreadcrumbSchema,
+  articleImages
+} from '@/components/seo/article-schema';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { Button } from '@/components/ui/button';
 import { articleBySlug } from '@/content/articles';
@@ -40,11 +45,14 @@ export function ArticleHeader({ slug }: { slug: string }) {
           description: article.answer,
           datePublished: article.published,
           dateModified: article.updated,
+          image: articleImages(slug),
+          author: articleAuthor,
           mainEntityOfPage: url,
           publisher: { '@id': getURL('#organization') },
           inLanguage: 'en'
         }}
       />
+      <JsonLd schema={articleBreadcrumbSchema(article)} />
       {article.faqs && (
         <JsonLd
           schema={{
