@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 
 import Prose from '@/components/marketing/Prose';
+import { pageMetadata } from '@/utils/page-metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Privacy',
   description: 'What Canker Core stores about you, and how to get rid of it.',
-  alternates: { canonical: '/privacy' }
-};
+  path: '/privacy'
+});
 
 export default function PrivacyPage() {
   return (
@@ -27,8 +28,8 @@ export default function PrivacyPage() {
         </p>
         <p>
           While you are signed in, each session also keeps the IP address and
-          device type it was started from, so a session that is not yours can
-          be spotted. Signing out ends the session.
+          device type it was started from, so a session that is not yours can be
+          spotted. Signing out ends the session.
         </p>
       </section>
 
@@ -101,8 +102,8 @@ export default function PrivacyPage() {
         </p>
         <p>
           Emails such as sign-in links and password resets are sent through the
-          site&rsquo;s mail provider, which handles your address and the
-          message to deliver it.
+          site&rsquo;s mail provider, which handles your address and the message
+          to deliver it.
         </p>
       </section>
 

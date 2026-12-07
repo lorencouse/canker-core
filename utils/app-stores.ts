@@ -16,3 +16,28 @@ export const GOOGLE_PLAY_URL =
  */
 // export const APP_STORE_URL: string | null = 'https://apps.apple.com/app/id6834584957';
 export const APP_STORE_URL: string | null = null;
+
+/**
+ * Where Canker Core can be used today, derived from the listings above so
+ * the structured data, llms.txt and the support copy cannot claim a store the
+ * visible pages say is not live yet. Search engines treat schema that
+ * contradicts the page as a trust problem, and answer engines repeat it.
+ */
+export const NATIVE_PLATFORMS: string[] = [
+  ...(APP_STORE_URL ? ['iOS'] : []),
+  ...(GOOGLE_PLAY_URL ? ['Android'] : [])
+];
+
+/** schema.org `operatingSystem`: the web app plus every live native store. */
+export const OPERATING_SYSTEMS = ['Web', ...NATIVE_PLATFORMS].join(', ');
+
+/** Store listings, for schema.org `downloadUrl` and Organization `sameAs`. */
+export const STORE_URLS: string[] = [GOOGLE_PLAY_URL, APP_STORE_URL].filter(
+  (url): url is string => Boolean(url)
+);
+
+/** "iPhone and Android", or "Android" while iOS is in review: for prose. */
+export const NATIVE_PLATFORMS_PHRASE = [
+  ...(APP_STORE_URL ? ['iPhone'] : []),
+  ...(GOOGLE_PLAY_URL ? ['Android'] : [])
+].join(' and ');

@@ -1,4 +1,5 @@
 import { PUBLISHED_ARTICLES } from '@/content/articles';
+import { NATIVE_PLATFORMS_PHRASE } from '@/utils/app-stores';
 import { getURL } from '@/utils/helpers';
 
 /**
@@ -26,9 +27,9 @@ const INTRO = `# Canker Core
 > it is actually shrinking. Not medical advice and not a diagnosis: it is a
 > record of one person's sores over time.
 
-Canker Core is a web app at ${getURL()} and a native iOS and Android app. An
-account is free, there is no paid tier, and the articles below are readable
-without one.
+Canker Core is a web app at ${getURL()} and a native app for
+${NATIVE_PLATFORMS_PHRASE}. An account is free, there is no paid tier, and the
+articles below are readable without one.
 `;
 
 export function GET() {

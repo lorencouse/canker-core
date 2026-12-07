@@ -3,15 +3,11 @@ import {
   ArticleFooter,
   ArticleHeader
 } from '@/components/marketing/article/ArticleShell';
-import { articleBySlug } from '@/content/articles';
+import { articleMetadata } from '@/utils/page-metadata';
 
 export const slug = 'how-long-do-canker-sores-last';
 
-export const metadata = {
-  title: articleBySlug(slug).title,
-  description: articleBySlug(slug).answer,
-  alternates: { canonical: `/blog/${slug}` }
-};
+export const metadata = articleMetadata(slug);
 
 <ArticleHeader slug={slug} />
 

@@ -6,27 +6,17 @@ import { Bell, Camera, LogIn, Moon, type LucideIcon } from 'lucide-react';
 import Kanko from '@/components/kanko/Kanko';
 import StoreBadges from '@/components/marketing/StoreBadges';
 import { APP_STORE_URL } from '@/utils/app-stores';
+import { pageMetadata } from '@/utils/page-metadata';
 
 const TITLE = 'Get the app';
 const DESCRIPTION =
   'Canker Core for Android, free on Google Play: map your mouth sores, log size and pain each day, and see whether they are healing. iPhone is on its way.';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: '/app' },
-  openGraph: {
-    type: 'website',
-    url: '/app',
-    title: 'Canker Core for Android',
-    description: DESCRIPTION
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Canker Core for Android',
-    description: DESCRIPTION
-  }
-};
+  path: '/app'
+});
 
 /**
  * What the installed app does that a browser tab cannot. Every line is a

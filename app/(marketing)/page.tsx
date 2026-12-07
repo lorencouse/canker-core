@@ -9,10 +9,12 @@ import StoreBadges from '@/components/marketing/StoreBadges';
 import TodayPhone from '@/components/marketing/TodayPhone';
 import { JsonLd, softwareApplicationSchema } from '@/components/seo/JsonLd';
 import { APP_STORE_URL } from '@/utils/app-stores';
+import { DEFAULT_DESCRIPTION, pageMetadata } from '@/utils/page-metadata';
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/' }
-};
+export const metadata: Metadata = pageMetadata({
+  description: DEFAULT_DESCRIPTION,
+  path: '/'
+});
 
 /**
  * Healing is genuinely a sequence, so a timeline is the honest structure here

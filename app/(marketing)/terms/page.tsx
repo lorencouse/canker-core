@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 
 import Prose from '@/components/marketing/Prose';
+import { pageMetadata } from '@/utils/page-metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Terms',
   description: 'The terms you agree to by using Canker Core.',
-  alternates: { canonical: '/terms' }
-};
+  path: '/terms'
+});
 
 export default function TermsPage() {
   return (

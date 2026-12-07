@@ -4,15 +4,11 @@ import {
 } from '@/components/marketing/article/ArticleShell';
 import EmbedDiagrams from '@/components/marketing/stages/EmbedDiagrams';
 import StageDiagrams from '@/components/marketing/stages/StageDiagrams';
-import { articleBySlug } from '@/content/articles';
+import { articleMetadata } from '@/utils/page-metadata';
 
 export const slug = 'canker-sore-stages';
 
-export const metadata = {
-  title: articleBySlug(slug).title,
-  description: articleBySlug(slug).answer,
-  alternates: { canonical: `/blog/${slug}` }
-};
+export const metadata = articleMetadata(slug);
 
 <ArticleHeader slug={slug} />
 

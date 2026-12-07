@@ -5,13 +5,14 @@ import Kanko from '@/components/kanko/Kanko';
 import Prose from '@/components/marketing/Prose';
 import SeverityScale from '@/components/marketing/SeverityScale';
 import { Button } from '@/components/ui/button';
+import { pageMetadata } from '@/utils/page-metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'About',
   description:
     'What Canker Core records, how the daily check-in and the pain scale work, and what it deliberately does not do.',
-  alternates: { canonical: '/about' }
-};
+  path: '/about'
+});
 
 export default function AboutPage() {
   return (
