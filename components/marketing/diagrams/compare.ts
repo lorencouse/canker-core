@@ -153,10 +153,17 @@ export function lesionMarkup(lesion: Lesion): string {
  * The pair as one standalone SVG: what other sites embed, and the reason to
  * give the drawing away rather than keep it behind the article.
  */
+const PAIR_PAD = 22;
+
+/** The standalone pair's size, so an <img> of it can reserve its space. */
+export const PAIR_SIZE = {
+  width: PAIR_PAD * 2 + CELL.width * LESIONS.length + 24,
+  height: 250
+};
+
 export function comparisonSvg(): string {
-  const pad = 22;
-  const width = pad * 2 + CELL.width * LESIONS.length + 24;
-  const height = 250;
+  const pad = PAIR_PAD;
+  const { width, height } = PAIR_SIZE;
 
   const cells = LESIONS.map((lesion, i) => {
     const cx = pad + (CELL.width + 24) * i + CELL.width / 2;

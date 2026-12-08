@@ -42,20 +42,47 @@ export default function MouthMapPage() {
 
       <MouthMapExplorer />
 
-      <div className="prose-measure space-y-10 [&_h2]:text-subhead [&_p]:mt-3 [&_p]:text-muted-foreground">
+      {/* The section headings are questions, phrased the way people search,
+          each answered in its first sentence: this is the one landing page,
+          and a question with its answer directly under it is the part a
+          search result or an AI answer quotes. */}
+      <div className="prose-measure space-y-10 [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_h2]:text-subhead [&_p]:mt-3 [&_p]:text-muted-foreground">
         <section>
-          <h2>Why the place is worth recording at all</h2>
+          <h2>Where in the mouth do canker sores usually appear?</h2>
           <p>
-            Because it is the one piece of information that splits recurring
-            sores into two different problems. Sores that keep landing within a
-            few millimetres of the same point are reporting a{' '}
-            <strong className="text-foreground">place</strong>: something in
-            that place keeps injuring the tissue, and a dentist can often find
-            it by running a fingernail along the teeth beside it. Sores that
-            turn up anywhere are reporting a{' '}
+            Mostly on the soft lining that moves: the inside of the lips and
+            cheeks, the sides and underside of the tongue, the floor of the
+            mouth and the soft palate at the back. The gums and the front of the
+            roof of the mouth are tougher, keratinised tissue bound down onto
+            bone, and an ordinary canker sore is less likely there.
+          </p>
+          <p>
+            That is why a sore on those firmer surfaces is more often something
+            with a cause you can point at: a tooth edge, a burn from hot food,
+            or an appliance. The map above gives each site its own answer, and{' '}
+            <Link href="/blog/canker-sore-on-gum">the gum article</Link> shows
+            how to find the tooth behind a sore on the gum line.
+          </p>
+        </section>
+
+        <section>
+          <h2>Why do I get canker sores in the same spot?</h2>
+          <p>
+            Sores that keep landing within a few millimetres of the same point
+            are reporting a <strong className="text-foreground">place</strong>:
+            something there keeps injuring the tissue, such as a sharp tooth
+            edge, a rough filling, a brace bracket or wire, or the line where
+            your teeth close on your cheek. A dentist can often find it by
+            running a fingernail along the teeth beside it. Sores that turn up
+            anywhere are reporting a{' '}
             <strong className="text-foreground">time</strong>: nothing at any
             one site is causing them, so the thing to look at is the few days
-            before each one.
+            before each one, where a trigger such as{' '}
+            <Link href="/blog/stress-and-canker-sores">stress</Link> or{' '}
+            <Link href="/blog/canker-sores-and-your-period">
+              your menstrual cycle
+            </Link>{' '}
+            would show up.
           </p>
           <p>
             Nobody can tell those apart from memory. &ldquo;Left cheek,
@@ -91,15 +118,31 @@ export default function MouthMapPage() {
         </section>
 
         <section>
-          <h2>Before you use the map, make sure it is the right map</h2>
+          <h2>Can you get a canker sore in your throat?</h2>
           <p>
-            Everything here is about sores on the lining <em>inside</em> the
-            mouth. A sore on the lip border itself, or on the skin outside it,
-            is a different condition with a different course —{' '}
+            Yes, on the soft lining at the back of the mouth: the soft palate
+            and the arches either side of the tonsil. A sore on the tonsil
+            itself is more often part of a throat infection than a canker sore,
+            and a fever, swollen glands or feeling unwell point that way too.{' '}
+            <Link href="/blog/canker-sore-in-throat">
+              Canker sore in the throat or on a tonsil
+            </Link>{' '}
+            goes through what else it can be and when to show someone.
+          </p>
+        </section>
+
+        <section>
+          <h2>Is a sore on the lip a canker sore or a cold sore?</h2>
+          <p>
+            It depends which side of the lip border it is on. A sore on the
+            lining inside the lip can be a canker sore. One on the border
+            itself, or on the skin outside it, is more likely a cold sore: a
+            different condition with a different course. Everything on this map
+            is about the lining <em>inside</em> the mouth, and{' '}
             <Link href="/blog/canker-sore-vs-cold-sore">
-              which side of that border it sits on decides it
-            </Link>
-            , and it takes one look in a mirror.
+              the cold sore comparison
+            </Link>{' '}
+            shows where that border runs. It takes one look in a mirror.
           </p>
         </section>
       </div>

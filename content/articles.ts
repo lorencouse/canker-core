@@ -55,7 +55,7 @@ export const ARTICLES: Article[] = [
     metaDescription:
       'Most canker sores close in 7 to 14 days. Past two weeks at the same width, or three weeks at all, get it examined, and bring two dated measurements.',
     published: '2026-09-17',
-    updated: '2026-09-17',
+    updated: '2026-12-07',
     sources: [
       'nhs-mouth-ulcers',
       'medlineplus-canker-sore',
@@ -99,7 +99,7 @@ export const ARTICLES: Article[] = [
     metaDescription:
       'Stress is a widely reported canker sore trigger, but only a log can test it: several sores, the days before each, and how often normal days are stressful.',
     published: '2026-09-17',
-    updated: '2026-09-17',
+    updated: '2026-12-07',
     sources: [
       'nhs-mouth-ulcers',
       'medlineplus-canker-sore',
@@ -143,7 +143,7 @@ export const ARTICLES: Article[] = [
     metaDescription:
       'Some people get canker sores at the same point in every cycle. Three or four cycles of dated sores show whether you do, where memory cannot.',
     published: '2026-09-17',
-    updated: '2026-09-17',
+    updated: '2026-12-07',
     sources: [
       'nhs-mouth-ulcers',
       'medlineplus-canker-sore',
@@ -188,7 +188,7 @@ export const ARTICLES: Article[] = [
     metaDescription:
       'Canker sores widen over their first few days, then stop. Growth after about day four is worth acting on, and only two dated widths show it.',
     published: '2026-09-17',
-    updated: '2026-09-17',
+    updated: '2026-12-07',
     sources: [
       'medlineplus-canker-sore',
       'nhs-mouth-ulcers',
@@ -225,14 +225,14 @@ export const ARTICLES: Article[] = [
   },
   {
     slug: 'canker-sore-in-throat',
-    title: 'A sore at the back of the mouth, or on a tonsil',
+    title: 'Canker sore in the throat or on a tonsil: what else it can be',
     heading: 'A sore at the back of the mouth',
     answer:
       'An ulcer at the back of the mouth can be a canker sore, but one on a tonsil often is not. Canker sores favour the soft palate and the arches beside the tonsil, arrive without a fever, and usually close within two weeks. A fever changes the question.',
     metaDescription:
       'An ulcer at the back of the mouth can be a canker sore; one on a tonsil often is not. Canker sores come without a fever and heal within two weeks.',
     published: '2026-10-12',
-    updated: '2026-10-12',
+    updated: '2026-12-07',
     sources: [
       'nhs-mouth-ulcers',
       'nhs-sore-throat',
@@ -283,7 +283,7 @@ export const ARTICLES: Article[] = [
     metaDescription:
       'A sore on the gum is often not an ordinary canker sore. Gum is bound to bone, so a sore there usually has an edge holding it open. Find the tooth.',
     published: '2026-09-19',
-    updated: '2026-09-19',
+    updated: '2026-12-07',
     sources: [
       'nhs-mouth-ulcers',
       'medlineplus-canker-sore',
@@ -338,7 +338,8 @@ export const ARTICLES: Article[] = [
           'Yes. The NHS lists braces among the everyday causes of a single mouth ulcer, alongside a sharp tooth, a rough filling and badly fitting dentures. Brackets and wires give the inside of the lips and cheeks new edges to rub against, and a sore forms where one of them presses.'
       },
       {
-        question: 'Why does a sore from braces keep coming back in the same spot?',
+        question:
+          'Why does a sore from braces keep coming back in the same spot?',
         answer:
           'Because the edge causing it has not moved. A sore that heals and reopens in the same few millimetres points at one bracket, hook or wire end. Sores that land on the same spot every time suggest a mechanical cause, and that is something an orthodontist can fix.'
       },
@@ -368,7 +369,7 @@ export const ARTICLES: Article[] = [
     metaDescription:
       'Canker sores are inside the mouth and not contagious. Cold sores sit on the lip border, blister then crust, and are viral and contagious.',
     published: '2026-09-18',
-    updated: '2026-09-18',
+    updated: '2026-12-07',
     sources: [
       'nhs-cold-sores',
       'medlineplus-oral-herpes',
@@ -414,7 +415,7 @@ export const ARTICLES: Article[] = [
     metaDescription:
       'No. Canker sores are not caused by the herpes virus and are not contagious. The cold sore on the lip border is the one that is herpes.',
     published: '2026-09-18',
-    updated: '2026-09-18',
+    updated: '2026-12-07',
     sources: [
       'medlineplus-canker-sore',
       'medlineplus-herpetic-stomatitis',
@@ -457,7 +458,7 @@ export const ARTICLES: Article[] = [
     metaDescription:
       'Sores that return to one spot point at something local, like a sharp tooth or a bracket. Sores anywhere point at whole-mouth triggers. A map tells which.',
     published: '2026-09-18',
-    updated: '2026-09-18',
+    updated: '2026-12-07',
     sources: [
       'nhs-mouth-ulcers',
       'medlineplus-canker-sore',
@@ -497,7 +498,7 @@ export const ARTICLES: Article[] = [
     metaDescription:
       'Five canker sore stages, drawn: tingling, opening and peak pain, full width, filling in from the edges, then closed, usually within 10 to 14 days.',
     published: '2026-09-18',
-    updated: '2026-09-18',
+    updated: '2026-12-07',
     sources: [
       'medlineplus-canker-sore',
       'nhs-mouth-ulcers',
@@ -536,7 +537,7 @@ export const ARTICLES: Article[] = [
     metaDescription:
       'Most canker sores heal in 7 to 14 days; most are under 1cm across. Pain usually eases within a few days, well before the sore closes.',
     published: '2026-09-18',
-    updated: '2026-09-18',
+    updated: '2026-12-07',
     sources: [
       'nhs-mouth-ulcers',
       'medlineplus-canker-sore',
@@ -570,7 +571,7 @@ export const ARTICLES: Article[] = [
     metaDescription:
       'You cannot tell from one look. A healing canker sore narrows, its edge pales and it hurts less. Measure its width twice, two days apart, and compare.',
     published: '2026-09-18',
-    updated: '2026-09-18',
+    updated: '2026-12-07',
     sources: ['medlineplus-canker-sore', 'nhs-mouth-ulcers', 'tarakji-2015'],
     faqs: [
       {
