@@ -109,6 +109,11 @@ export const ARTICLE_SOURCES = {
     publisher: 'NHS',
     url: 'https://www.nhs.uk/conditions/glandular-fever/'
   },
+  'nhs-braces': {
+    title: 'Braces',
+    publisher: 'NHS',
+    url: 'https://www.nhs.uk/conditions/orthodontics/'
+  },
   'nhs-meningitis': {
     title: 'Meningitis',
     publisher: 'NHS',

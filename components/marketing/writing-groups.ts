@@ -39,6 +39,7 @@ export const WRITING_GROUPS: WritingGroup[] = [
       'canker-sore-vs-cold-sore',
       'are-canker-sores-herpes',
       'canker-sore-on-gum',
+      'canker-sore-from-braces',
       'canker-sore-in-throat'
     ]
   },

@@ -321,6 +321,45 @@ export const ARTICLES: Article[] = [
     ]
   },
   {
+    slug: 'canker-sore-from-braces',
+    title: 'Canker sores from braces: why they come back in the same spot',
+    heading: 'Canker sores from braces',
+    answer:
+      'A canker sore from braces usually sits where a bracket or wire rubs the cheek or lip. Mouth ulcers like this normally clear within a week or two once the rubbing stops. If one keeps coming back in the same spot, show your orthodontist which bracket.',
+    metaDescription:
+      'A sore from braces sits where a bracket or wire rubs. It usually clears in a week or two once the rubbing stops. Same spot again? Show the orthodontist.',
+    published: '2026-12-08',
+    updated: '2026-12-08',
+    sources: ['nhs-mouth-ulcers', 'nhs-braces', 'medlineplus-canker-sore'],
+    faqs: [
+      {
+        question: 'Can braces cause canker sores?',
+        answer:
+          'Yes. The NHS lists braces among the everyday causes of a single mouth ulcer, alongside a sharp tooth, a rough filling and badly fitting dentures. Brackets and wires give the inside of the lips and cheeks new edges to rub against, and a sore forms where one of them presses.'
+      },
+      {
+        question: 'Why does a sore from braces keep coming back in the same spot?',
+        answer:
+          'Because the edge causing it has not moved. A sore that heals and reopens in the same few millimetres points at one bracket, hook or wire end. Sores that land on the same spot every time suggest a mechanical cause, and that is something an orthodontist can fix.'
+      },
+      {
+        question: 'How can I tell which bracket or wire is rubbing?',
+        answer:
+          'Note exactly where the sore is, then close your mouth gently and feel with your tongue or a clean fingertip for the bracket, hook or wire end that lines up with it. Check the back teeth too: a wire end can work loose or stick out past the last bracket.'
+      },
+      {
+        question: 'How long do mouth ulcers from braces last?',
+        answer:
+          'Most mouth ulcers clear up on their own within a week or two, according to the NHS, and MedlinePlus puts full healing at one to three weeks. That assumes the rubbing stops: a sore still held against an edge keeps reopening, so it does not narrow.'
+      },
+      {
+        question: 'When should I tell my orthodontist about a sore?',
+        answer:
+          'At your next visit if a sore keeps returning to the same place, and sooner if a bracket or wire is broken, your gums are very red, swollen or painful, or your teeth still hurt more than a few days after an adjustment. See a dentist or GP for any mouth ulcer lasting longer than three weeks.'
+      }
+    ]
+  },
+  {
     slug: 'canker-sore-vs-cold-sore',
     title: 'Canker sore vs cold sore: how to tell which one you have',
     heading: 'Canker sore or cold sore?',
