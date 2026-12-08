@@ -1,3 +1,4 @@
+import { publishingPrinciples } from '@/components/seo/article-schema';
 import { OPERATING_SYSTEMS, STORE_URLS } from '@/utils/app-stores';
 import { getURL } from '@/utils/helpers';
 
@@ -36,7 +37,8 @@ export const organizationSchema = {
   // Profiles that are verifiably this product's, so an engine can tie the
   // name to one entity: its store listings and the GitHub profile the
   // footer credits.
-  sameAs: [...STORE_URLS, 'https://github.com/couselm']
+  sameAs: [...STORE_URLS, 'https://github.com/couselm'],
+  publishingPrinciples
 };
 
 export const webSiteSchema = {

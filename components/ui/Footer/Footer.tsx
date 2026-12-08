@@ -20,6 +20,9 @@ const productLinks = [
 const legalLinks = [
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' },
+  // Editorial policy sits with the other policies: it is what a reader
+  // checks before trusting an article, not a product feature.
+  { href: '/how-we-write', label: 'How we write' },
   { href: '/support', label: 'Support' }
 ];
 

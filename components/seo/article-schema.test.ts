@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { ARTICLES } from '@/content/articles';
 import { getURL } from '@/utils/helpers';
 
 import {
   articleAuthor,
   articleBreadcrumbSchema,
-  articleImages
+  articleImages,
+  PUBLISHING_PRINCIPLES_PATH,
+  publishingPrinciples
 } from './article-schema';
+import { organizationSchema } from './JsonLd';
 
 describe('articleImages', () => {
   it('gives every article at least the share card', () => {
@@ -47,6 +53,21 @@ describe('articleImages', () => {
 describe('articleAuthor', () => {
   it('points at the one Organization node', () => {
     expect(articleAuthor).toEqual({ '@id': getURL('#organization') });
+  });
+});
+
+describe('publishingPrinciples', () => {
+  it('names a page that exists, on the Organization too', () => {
+    expect(publishingPrinciples).toBe(getURL('how-we-write'));
+    expect(organizationSchema.publishingPrinciples).toBe(publishingPrinciples);
+    // Structured data has to point at a page the site actually serves.
+    const page = join(
+      process.cwd(),
+      'app/(marketing)',
+      PUBLISHING_PRINCIPLES_PATH,
+      'page.tsx'
+    );
+    expect(existsSync(page)).toBe(true);
   });
 });
 

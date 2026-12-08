@@ -3,7 +3,9 @@ import Link from 'next/link';
 import {
   articleAuthor,
   articleBreadcrumbSchema,
-  articleImages
+  articleImages,
+  PUBLISHING_PRINCIPLES_PATH,
+  publishingPrinciples
 } from '@/components/seo/article-schema';
 import { JsonLd } from '@/components/seo/JsonLd';
 import ExternalLink from '@/components/ui/Footer/ExternalLink';
@@ -49,6 +51,7 @@ export function ArticleHeader({ slug }: { slug: string }) {
           dateModified: article.updated,
           image: articleImages(slug),
           author: articleAuthor,
+          publishingPrinciples,
           mainEntityOfPage: url,
           publisher: { '@id': getURL('#organization') },
           inLanguage: 'en',
@@ -155,6 +158,13 @@ export function ArticleFooter({ slug }: { slug?: string } = {}) {
             The app&rsquo;s own health guidance is sourced on{' '}
             <Link href="/sources" className={linkClass}>
               Health sources
+            </Link>
+            .
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            How articles are researched, checked and updated:{' '}
+            <Link href={PUBLISHING_PRINCIPLES_PATH} className={linkClass}>
+              How we write about health
             </Link>
             .
           </p>
