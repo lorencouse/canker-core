@@ -66,6 +66,12 @@ const PAGES: Array<{
     changeFrequency: 'yearly'
   },
   {
+    path: 'how-we-write',
+    updated: '2026-12-08',
+    priority: 0.3,
+    changeFrequency: 'yearly'
+  },
+  {
     path: 'sources',
     updated: '2026-12-04',
     priority: 0.3,

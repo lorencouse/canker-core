@@ -51,6 +51,8 @@ ${articles}
   there usually does. Usable without an account.
 - [How it works](${getURL('about')}): the mouth map, the size and pain scales, and what is stored.
 - [Articles](${getURL('blog')}): the index of the above.
+- [How we write about health](${getURL('how-we-write')}): how the articles are
+  researched and sourced, how claims are checked, and when an article is updated.
 - [Privacy](${getURL('privacy')}): what is kept, for how long, and how to export or delete it.
 - [Terms](${getURL('terms')})
 

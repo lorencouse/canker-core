@@ -48,6 +48,15 @@ export function articleImages(slug: string): Array<string | object> {
  */
 export const articleAuthor = { '@id': getURL('#organization') };
 
+/**
+ * The page that says how the articles are researched, sourced and updated.
+ * With no named clinician to point at, this is the credential an article can
+ * honestly carry: it is `publishingPrinciples` on both the Organization and
+ * every Article, and the visible article footer links the same page.
+ */
+export const PUBLISHING_PRINCIPLES_PATH = '/how-we-write';
+export const publishingPrinciples = getURL(PUBLISHING_PRINCIPLES_PATH);
+
 /** Home › Articles › this article, matching the routes a reader walks. */
 export function articleBreadcrumbSchema(
   article: Pick<Article, 'slug' | 'title'>
