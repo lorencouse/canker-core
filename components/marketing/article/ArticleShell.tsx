@@ -10,7 +10,7 @@ import {
 import { JsonLd } from '@/components/seo/JsonLd';
 import ExternalLink from '@/components/ui/Footer/ExternalLink';
 import { Button } from '@/components/ui/button';
-import { articleBySlug } from '@/content/articles';
+import { type Article, articleBySlug } from '@/content/articles';
 import { ARTICLE_SOURCES } from '@/content/sources';
 import { getURL } from '@/utils/helpers';
 
@@ -110,6 +110,40 @@ const linkClass =
   'focus-ring tap-target rounded-sm font-semibold text-primary underline underline-offset-2';
 
 /**
+ * The article's FAQ, on the page as well as in the structured data.
+ *
+ * The FAQPage markup in the header has to describe text a reader can see, so
+ * every question and answer in it is printed here, word for word, from the
+ * same registry entry: the two cannot drift. Open headings rather than an
+ * accordion, because each answer is written to stand on its own, and a
+ * question heading with its answer directly under it is the shape a search
+ * result or an AI answer quotes from. Some questions repeat a heading above;
+ * this is the short answer, where the body is the long one.
+ */
+function CommonQuestions({ faqs }: { faqs: NonNullable<Article['faqs']> }) {
+  return (
+    // Set in the article's own type (mdx-components.tsx), not the footer's
+    // smaller one: these answers are part of what the page says, read at
+    // full ink like the paragraphs above them.
+    <section
+      id="faq"
+      aria-labelledby="article-faq"
+      className="mb-12 scroll-mt-24"
+    >
+      <h2 id="article-faq" className="text-section">
+        Common questions
+      </h2>
+      {faqs.map((faq) => (
+        <div key={faq.question}>
+          <h3 className="text-subhead mt-8">{faq.question}</h3>
+          <p className="mt-3 text-foreground">{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/**
  * The bottom of an article: its sources, the disclaimer, then the one thing
  * to do next.
  *
@@ -132,6 +166,8 @@ export function ArticleFooter({ slug }: { slug?: string } = {}) {
 
   return (
     <div className="mt-16 space-y-6">
+      {article?.faqs && <CommonQuestions faqs={article.faqs} />}
+
       {article && (
         <section aria-labelledby="article-sources">
           <h2 id="article-sources" className="text-subhead">

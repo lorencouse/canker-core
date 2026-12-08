@@ -24,7 +24,7 @@ const PAGES: Array<{
   // hub every location article links up to, so it ranks above `about`.
   {
     path: 'mouth-map',
-    updated: '2026-11-12',
+    updated: '2026-12-08',
     priority: 0.9,
     changeFrequency: 'monthly'
   },

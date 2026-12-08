@@ -1,6 +1,8 @@
 import { getURL } from '@/utils/helpers';
 
 import CopyField from '../stages/CopyField';
+import { PAIR_SIZE } from './compare';
+import DiagramImage from './DiagramImage';
 
 /**
  * Same offer as the stage diagrams, and for the same reason: the link back is
@@ -24,6 +26,12 @@ export default function EmbedComparison() {
         </a>
         .
       </p>
+      <DiagramImage
+        src="/diagrams/canker-sore-vs-cold-sore.svg"
+        alt="A canker sore and a cold sore drawn side by side at one scale: the canker sore is a single round crater on the lining inside the mouth, the cold sore is a cluster of blisters on the lip border."
+        caption="The image the snippet below shows: the canker sore and the cold sore side by side, at the same scale as the drawing above."
+        {...PAIR_SIZE}
+      />
       <CopyField value={snippet} />
     </aside>
   );

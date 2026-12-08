@@ -1,6 +1,8 @@
+import DiagramImage from '@/components/marketing/diagrams/DiagramImage';
 import { getURL } from '@/utils/helpers';
 
 import CopyField from './CopyField';
+import { STRIP_SIZE } from './stages';
 
 /**
  * The offer that makes the diagrams worth more than the ranking.
@@ -26,6 +28,12 @@ export default function EmbedDiagrams() {
         </a>
         .
       </p>
+      <DiagramImage
+        src="/diagrams/canker-sore-stages.svg"
+        alt="The five stages of a canker sore drawn to one millimetre scale: prodrome with no open ulcer, ulceration, peak at its widest, granulation filling in from the edges, and healed."
+        caption="The image the snippet below shows: all five stages in one strip, at the same scale as the drawings above."
+        {...STRIP_SIZE}
+      />
       <CopyField value={snippet} />
     </aside>
   );

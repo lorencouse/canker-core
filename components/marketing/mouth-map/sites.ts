@@ -138,7 +138,7 @@ export const MOUTH_SITES: MouthSite[] = [
       'A sore throat with a fever, swollen glands, pain on swallowing, or pain on one side lasting more than a few days is worth showing someone rather than logging. Anything making it hard to swallow or breathe is today, not this week.',
     article: {
       slug: 'canker-sore-in-throat',
-      label: 'A sore at the back of the mouth, or on a tonsil'
+      label: 'Canker sore in the throat or on a tonsil'
     }
   }
 ];

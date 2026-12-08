@@ -151,10 +151,17 @@ export function stageMarkup(stage: Stage): string {
  * The whole set as one standalone SVG: what other sites embed, and what makes
  * this a linkable asset rather than just a page section.
  */
+const STRIP_PAD = 20;
+
+/** The standalone strip's size, so an <img> of it can reserve its space. */
+export const STRIP_SIZE = {
+  width: STRIP_PAD * 2 + CELL.width * STAGES.length,
+  height: 238
+};
+
 export function stripSvg(): string {
-  const pad = 20;
-  const width = pad * 2 + CELL.width * STAGES.length;
-  const height = 238;
+  const pad = STRIP_PAD;
+  const { width, height } = STRIP_SIZE;
   const cells = STAGES.map((stage, i) => {
     const cx = pad + CELL.width * i + CELL.width / 2;
     const label = [
