@@ -21,8 +21,10 @@ import { useUnsavedGuard } from '@/utils/hooks/useUnsavedGuard';
  *   phone     the large title and the one primary action, then the map, then the
  *             selected sore's course inline under it, or the list of open
  *             sores when none is selected.
- *   desktop   the same, with the map on the left and the sore on the right,
- *             so the right half is never empty.
+ *   tablet    the same, with the map on the left and the sore on the right,
+ *   and up    so the right half is never empty. In one column the map alone
+ *             filled an upright iPad, and a sore opened from Today looked
+ *             like it had no page: its advice and sources were below it.
  *
  * The detail used to arrive on a phone as a bottom sheet over a blurred
  * map. Inline, it can carry the course chart and the place-against-time
@@ -68,12 +70,12 @@ function MySoresScreen({ user }: { user: User }) {
       className={cn(
         // On a spanned Duo the map takes the first screen and the sore's
         // detail the second (THE FOLD in styles/main.css).
-        'fold-shell fold-split mx-auto grid max-w-6xl grid-cols-1 gap-x-8 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:px-6 lg:py-8',
+        'fold-shell fold-split mx-auto grid max-w-6xl grid-cols-1 gap-x-6 px-4 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-8 lg:px-6 lg:py-8',
         // Room under the reading for the Done bar that floats over it.
         mode !== 'view' && selectedSore && 'pb-28 lg:pb-8'
       )}
     >
-      <div className="fold-across flex flex-col gap-3.5 lg:col-span-2 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+      <div className="fold-across flex flex-col gap-3.5 md:col-span-2 md:flex-row md:items-end md:justify-between md:gap-6">
         <LargeTitle
           below={
             sores.length === 0 ? 'Nothing marked' : `${open} open · ${healed} healed`
@@ -87,7 +89,7 @@ function MySoresScreen({ user }: { user: User }) {
         >
           Map
         </LargeTitle>
-        <MarkSoreButton className="w-full lg:w-auto" />
+        <MarkSoreButton className="w-full md:w-auto" />
       </div>
 
       <div className="mt-5 space-y-3 lg:mt-6">

@@ -1,13 +1,14 @@
 /**
  * The published sources behind every piece of health guidance the app
- * shows: when to see a dentist or doctor, and the trigger and treatment
- * lists in the check-in.
+ * shows: how long a sore usually takes, when to see a dentist or doctor,
+ * and the trigger and treatment lists in the check-in.
  *
  * App Review rejected 1.0 under guideline 1.4.1 (2026-12-03) because that
  * guidance carried no citations. Every screen that gives it cites from this
- * one list, and /sources lists the whole of it, so a new line of advice has
- * an obvious place to say where it comes from. Add a source here only when
- * the copy it backs has been checked against the page itself.
+ * one list, and Settings > Health sources shows the whole of it, so a new
+ * line of advice has an obvious place to say where it comes from. Add a
+ * source here only when the copy it backs has been checked against the page
+ * itself.
  */
 
 export type HealthSourceId = 'medlineplus' | 'nhs';
@@ -49,6 +50,12 @@ export const HEALTH_GUIDANCE: {
   summary: string;
   sources: HealthSourceId[];
 }[] = [
+  {
+    topic: 'How long a sore usually takes',
+    summary:
+      'Most canker sores heal on their own within about two weeks. Some take up to three.',
+    sources: ['medlineplus', 'nhs']
+  },
   {
     topic: 'When to see a dentist or doctor',
     summary:

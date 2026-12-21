@@ -47,10 +47,10 @@ const THEME_LABEL: Record<string, string> = {
 
 /**
  * Settings, one grouped list. Rows that hold a few controls push to their
- * own screen (Reminders, Appearance); short edits open in a sheet (name and
- * email, password); the rest are actions. Sign out and Delete account ask
- * first, as the system's action sheet in the app and the same sheet drawn
- * on the web.
+ * own screen (Reminders, Appearance, Health sources); short edits open in a
+ * sheet (name and email, password); the rest are actions. Sign out and
+ * Delete account ask first, as the system's action sheet in the app and the
+ * same sheet drawn on the web.
  */
 export function SettingsList({ user }: { user: User }) {
   const mounted = useMounted();
@@ -207,9 +207,9 @@ export function SettingsList({ user }: { user: User }) {
         />
       </Group>
 
-      {/* The site's own pages, in a sheet over the app (the in-app browser)
-          rather than in place: the marketing pages have no way back to the
-          app's tabs. */}
+      {/* Help, Privacy and Terms are the site's own pages, over the app (the
+          in-app browser) rather than in place: the marketing pages have no
+          way back to the app's tabs. */}
       <Group label="About">
         <ButtonRow
           lead={<Tile icon={LifeBuoy} />}
@@ -217,13 +217,13 @@ export function SettingsList({ user }: { user: User }) {
           chevron
           onClick={() => openPage('/support')}
         />
-        {/* Where the app's health guidance comes from (guideline 1.4.1);
-            each screen also cites its own sources in place. */}
-        <ButtonRow
+        {/* Where the app's health guidance comes from (guideline 1.4.1).
+            A screen of the app, not a page in the browser: App Review got an
+            empty browser sheet here and found no citations. */}
+        <LinkRow
+          href="/profile/sources"
           lead={<Tile icon={BookOpen} />}
           label="Health sources"
-          chevron
-          onClick={() => openPage('/sources')}
         />
         <ButtonRow
           lead={<Tile icon={ShieldCheck} />}
