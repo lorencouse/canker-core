@@ -74,7 +74,10 @@ export async function openExternal(url: string) {
     return;
   }
   const { Browser } = await import('@capacitor/browser');
-  await Browser.open({ url, presentationStyle: 'popover' });
+  // Full screen, never 'popover': on an iPad that is a small floating sheet
+  // that stays empty and never requests the page (iPadOS 27, seen by App
+  // Review and on the simulator), so every source and help link looked dead.
+  await Browser.open({ url, presentationStyle: 'fullscreen' });
 }
 
 /**

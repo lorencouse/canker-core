@@ -242,6 +242,10 @@ export function SoreDetail() {
         </p>
       )}
 
+      {/* Straight under the verdict, so the advice and its sources are in
+          view when the sore opens, not below its charts. */}
+      {isLongRunning(sore) && <LongSoreNote className="mt-3" />}
+
       {mode === 'view' && (
         <div className="mt-4">
           <SoreActions />
@@ -255,7 +259,9 @@ export function SoreDetail() {
         </div>
       )}
 
-      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3.5 sm:grid-cols-4">
+      {/* Two by two again on a tablet, where this is half the screen and four
+          across cut the units short. */}
+      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3.5 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4">
         <Figure
           label={today ? 'Width today' : 'Last width'}
           value={size}
@@ -309,7 +315,14 @@ export function SoreDetail() {
           {note}
         </p>
       )}
-      {isLongRunning(sore) && <LongSoreNote className="mt-4" />}
+      {/* "Day 8 of about 14" in the header is a claim about healing, so it
+          says where the 14 comes from (guideline 1.4.1). */}
+      {!sore.healed_at && dayNumberOf(sore, now) <= LONG_SORE_DAYS && (
+        <p className="mt-4 text-sm text-muted-foreground">
+          Most canker sores heal within about two weeks.{' '}
+          <SourceCitation ids={['medlineplus', 'nhs']} />
+        </p>
+      )}
 
       <SorePhotos sore={sore} now={now} />
 

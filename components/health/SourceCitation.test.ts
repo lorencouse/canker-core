@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import LongSoreNote from '@/components/sore/LongSoreNote';
 import { HEALTH_GUIDANCE, HEALTH_SOURCES } from '@/utils/health-sources';
 
+import HealthSources from './HealthSources';
 import SourceCitation from './SourceCitation';
 
 const ROOT = join(__dirname, '..', '..');
@@ -58,6 +59,34 @@ describe('LongSoreNote', () => {
     expect(html).toMatch(/dentist or doctor/);
     expect(html).toContain(HEALTH_SOURCES.medlineplus.url);
     expect(html).toContain(HEALTH_SOURCES.nhs.url);
+  });
+});
+
+describe('Settings > Health sources', () => {
+  const read = (...path: string[]) => readFileSync(join(ROOT, ...path), 'utf8');
+
+  it('is a screen of the app, not a page in the browser', () => {
+    const list = read('app', '(app)', 'profile', 'settings-list.tsx');
+    expect(list).toContain('href="/profile/sources"');
+    expect(list).not.toContain("openPage('/sources')");
+    expect(read('app', '(app)', 'profile', 'sources', 'page.tsx')).toContain(
+      '<HealthSources />'
+    );
+  });
+
+  it('prints each citation in full, so it reads without opening a link', () => {
+    const html = renderToStaticMarkup(createElement(HealthSources)).replace(
+      /<wbr\/>/g,
+      ''
+    );
+    for (const source of Object.values(HEALTH_SOURCES)) {
+      expect(html).toContain(`${source.name}: ${source.title}`);
+      expect(html).toContain(source.publisher);
+      expect(html).toContain(`href="${source.url}"`);
+    }
+    expect(html).toContain('>medlineplus.gov/ency/article/000998.htm<');
+    expect(html).toContain('>nhs.uk/conditions/mouth-ulcers<');
+    for (const item of HEALTH_GUIDANCE) expect(html).toContain(item.topic);
   });
 });
 
