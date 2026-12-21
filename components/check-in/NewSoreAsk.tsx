@@ -99,7 +99,11 @@ function Placement({
       );
       if (!result.ok) return showFailure(result.error);
       notify('success');
-      onAdded(placed);
+      onAdded({
+        ...placed,
+        user_id: result.ownerId!,
+        revision: result.revisions?.[placed.id]
+      });
     } finally {
       setBusy(false);
     }

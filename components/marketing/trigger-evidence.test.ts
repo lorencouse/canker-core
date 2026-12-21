@@ -12,6 +12,11 @@ describe('triggerEvidence', () => {
     expect(verdict).toBe('too-few');
   });
 
+  it('requires more than one hit even at the lowest estimated baseline', () => {
+    expect(
+      triggerEvidence({ sores: 5, hits: 1, triggerDaysPerWeek: 0 }).verdict
+    ).toBe('at-or-below');
+  });
   it('computes the base rate over the three-day window', () => {
     // One stressful day in seven: 1 - (6/7)^3.
     const { expected } = triggerEvidence({

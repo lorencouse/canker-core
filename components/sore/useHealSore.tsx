@@ -23,17 +23,19 @@ export function dismissHealedUndo(): void {
   healedUndo = null;
 }
 
-/** Write a sore's healed state, reporting a failure; true when it landed. */
+/** Write a sore's healed state, reporting a failure; returning the updated version. */
 export async function writeHealed(
-  soreId: string,
+  sore: Sore,
   healedAt: string | null
-): Promise<boolean> {
+): Promise<Sore | null> {
   const result = await runWrite(
-    () => setSoreHealed(soreId, healedAt),
+    () => setSoreHealed(sore.id, healedAt, sore.revision),
     'Could not update the sore. Try again.'
   );
   if (!result.ok) showFailure(result.error);
-  return result.ok;
+  return result.ok
+    ? { ...sore, healed_at: healedAt, revision: result.revisions?.[sore.id] }
+    : null;
 }
 
 /**
@@ -50,8 +52,9 @@ export function useHealSore(onChange: (next: Sore) => void) {
   ): Promise<boolean> => {
     setBusy(true);
     try {
-      if (!(await writeHealed(sore.id, healedAt))) return false;
-      onChange({ ...sore, healed_at: healedAt });
+      const updated = await writeHealed(sore, healedAt);
+      if (!updated) return false;
+      onChange(updated);
       notify('success');
       if (healedAt) {
         healedUndo = toast({
@@ -60,7 +63,7 @@ export function useHealSore(onChange: (next: Sore) => void) {
             <ToastAction
               altText="Undo marking this sore healed"
               className="tap-target"
-              onClick={() => setHealed(sore, null)}
+              onClick={() => setHealed(updated, null)}
             >
               Undo
             </ToastAction>

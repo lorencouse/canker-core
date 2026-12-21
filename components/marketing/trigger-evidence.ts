@@ -17,17 +17,8 @@
  * honest direction to be wrong in.
  */
 
-/** The trigger log counts the three days before a sore was first marked. */
-export const WINDOW_DAYS = 3;
-
-/**
- * Fewer sores than this and any pattern is noise. Four sores can go 4-of-4 on
- * a coin flip about one time in sixteen, which is not a finding.
- */
-export const MIN_SORES = 5;
-
-/** How far above the base rate a tally has to sit before it is worth a look. */
-const MARGIN = 0.15;
+import { comparePeriods, WINDOW_DAYS } from '@/utils/trigger-rule';
+export { MIN_SORES, WINDOW_DAYS } from '@/utils/trigger-rule';
 
 export type Evidence = {
   /** Share of sores with the trigger in the three days before. */
@@ -46,24 +37,8 @@ export const triggerEvidence = ({
   hits: number;
   triggerDaysPerWeek: number;
 }): Evidence => {
-  const matched = Math.min(hits, sores);
-  const observed = sores > 0 ? matched / sores : 0;
   const p = triggerDaysPerWeek / 7;
-  const expected = 1 - (1 - p) ** WINDOW_DAYS;
-
-  // Above about five stressful days a week the baseline is over 95%: there is
-  // no tally that could distinguish a real link from none, so the honest
-  // answer is that this trigger is unanswerable for you rather than absent.
-  const verdict =
-    sores < MIN_SORES
-      ? 'too-few'
-      : expected > 0.95
-        ? 'saturated'
-        : observed > expected + MARGIN
-          ? 'above'
-          : 'at-or-below';
-
-  return { observed, expected, verdict };
+  return comparePeriods(sores, hits, 1 - (1 - p) ** WINDOW_DAYS);
 };
 
 export const asPercent = (value: number) => `${Math.round(value * 100)}%`;

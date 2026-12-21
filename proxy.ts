@@ -79,7 +79,16 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(signInUrl);
   }
 
-  return NextResponse.next();
+  // The layout cannot read the requested path. Overwrite any client value.
+  const headers = new Headers(request.headers);
+  const params = new URLSearchParams(request.nextUrl.search);
+  for (const key of ['_rsc', 'status', 'status_description'])
+    params.delete(key);
+  headers.set(
+    'x-canker-destination',
+    pathname + (params.size ? '?' + params : '')
+  );
+  return NextResponse.next({ request: { headers } });
 }
 
 /**

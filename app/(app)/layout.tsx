@@ -1,4 +1,6 @@
 import { PropsWithChildren, Suspense } from 'react';
+import { withReturnPath } from '@/utils/auth-helpers/settings';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import Kanko from '@/components/kanko/Kanko';
@@ -26,7 +28,11 @@ export default async function AppLayout({ children }: PropsWithChildren) {
    * there is exactly one place to enforce it.
    */
   const user = await getUser();
-  if (user && !(await getOnboardedAt(user.id))) redirect('/welcome');
+  if (user && !(await getOnboardedAt(user.id))) {
+    redirect(
+      withReturnPath('/welcome', (await headers()).get('x-canker-destination'))
+    );
+  }
 
   return (
     <div className="app-shell min-h-[100dvh]">

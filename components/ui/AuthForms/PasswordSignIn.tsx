@@ -1,5 +1,6 @@
 'use client';
 
+import { withReturnPath } from '@/utils/auth-helpers/settings';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 
@@ -63,14 +64,14 @@ export default function PasswordSignIn({
           ...(allowEmail
             ? [
                 {
-                  href: '/signin/email_signin',
+                  href: withReturnPath('/signin/email_signin', next),
                   label: 'Email me a sign-in link'
                 }
               ]
             : [])
         ]}
       />
-      <CreateAccount />
+      <CreateAccount next={next} />
     </div>
   );
 }

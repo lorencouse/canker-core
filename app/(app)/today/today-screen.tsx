@@ -286,14 +286,14 @@ export default function TodayScreen({
                   className="size-6 shrink-0 text-primary"
                 />
                 <span className="min-w-0">
-                  After a week of check-ins,{' '}
+                  With regular check-ins,{' '}
                   <Link
                     href="/insights"
                     className="font-semibold text-foreground underline-offset-4 hover:underline"
                   >
                     Insights
                   </Link>{' '}
-                  starts showing what tends to come before a sore.
+                  can compare days before sores with other days.
                 </span>
               </p>
             ) : (

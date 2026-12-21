@@ -20,11 +20,15 @@ import { BusyIcon } from '@/components/ui/busy-icon';
  * deciding earlier would mismatch the native hydration.
  */
 export default function PhotoControl({
+  ownerId,
+  persisted,
   readingId,
   onTaken,
   variant = 'button'
 }: {
   /** The reading the photo belongs to, saved or about to be. */
+  ownerId: string;
+  persisted: boolean;
   readingId: string;
   onTaken?: () => void;
   /** `chip` sits in the check-in's row of extras, with a thumbnail beside it. */
@@ -38,13 +42,13 @@ export default function PhotoControl({
   useEffect(() => {
     if (!photosSupported()) return;
     let live = true;
-    photoFor(readingId).then((uri) => {
+    photoFor(ownerId, readingId, persisted).then((uri) => {
       if (live) setSrc(uri);
     });
     return () => {
       live = false;
     };
-  }, [readingId]);
+  }, [ownerId, readingId, persisted]);
 
   if (!supported) return null;
 
@@ -58,7 +62,11 @@ export default function PhotoControl({
     if (pick === null) return;
     setBusy(true);
     try {
-      const uri = await takePhoto(readingId, pick === 0 ? 'camera' : 'library');
+      const uri = await takePhoto(
+        ownerId,
+        readingId,
+        pick === 0 ? 'camera' : 'library'
+      );
       if (uri) {
         setSrc(uri);
         onTaken?.();
@@ -112,7 +120,9 @@ export default function PhotoControl({
           onClick={take}
           disabled={busy}
         >
-          <BusyIcon busy={busy}><Camera aria-hidden="true" /></BusyIcon>
+          <BusyIcon busy={busy}>
+            <Camera aria-hidden="true" />
+          </BusyIcon>
           {src ? 'Retake photo' : 'Add photo'}
         </Button>
         <p className="mt-1 text-sm text-muted-foreground">

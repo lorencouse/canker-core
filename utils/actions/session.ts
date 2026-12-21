@@ -7,7 +7,9 @@ import { auth } from '@/lib/auth';
  * files because everything those export becomes a callable endpoint.
  */
 
-export type ActionResult = { ok: true } | { ok: false; error: string };
+export type ActionResult =
+  | { ok: true; ownerId?: string; revisions?: Record<string, string> }
+  | { ok: false; error: string; latestNote?: string | null };
 
 export const NOT_SIGNED_IN: ActionResult = {
   ok: false,

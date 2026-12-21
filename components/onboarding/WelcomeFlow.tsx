@@ -47,17 +47,23 @@ import { BusyIcon } from '@/components/ui/busy-icon';
 const STEPS = ['place', 'measure', 'ready'] as const;
 type Step = (typeof STEPS)[number];
 
-export default function WelcomeFlow({ user }: { user: User }) {
+export default function WelcomeFlow({
+  user,
+  next
+}: {
+  user: User;
+  next: string;
+}) {
   // The map is built on the sore context, so the flow lives inside one and
   // reads the placed sore back out of it rather than duplicating the state.
   return (
     <SoreProvider initialSores={[]}>
-      <Flow user={user} />
+      <Flow user={user} next={next} />
     </SoreProvider>
   );
 }
 
-function Flow({ user }: { user: User }) {
+function Flow({ user, next }: { user: User; next: string }) {
   const router = useRouter();
   const { sores, setSores, setMode, setSelectedSore } = useSoreContext();
   const [step, setStep] = useState<Step>('place');
@@ -99,6 +105,7 @@ function Flow({ user }: { user: User }) {
           upsertSores([sore], localTimeZone())
         );
         if (!saved.ok) return showFailure(saved.error);
+        updateSore({ ...sore, revision: saved.revisions?.[sore.id] });
         // Applied off as well as on: a no here is an answer, and Today
         // offers a reminder only on a phone that has never given one.
         if (canRemind) await applyReminder('evening', reminder);
@@ -112,7 +119,7 @@ function Flow({ user }: { user: User }) {
       );
       if (!done.ok) return showFailure(done.error);
       if (write) notify('success');
-      router.push('/today');
+      router.push(next);
     } finally {
       setSaving(false);
     }
@@ -122,41 +129,57 @@ function Flow({ user }: { user: User }) {
 
   return (
     <div className="fold-first-pane mx-auto flex w-full max-w-lg flex-1 flex-col px-4 py-3 min-[400px]:py-5 lg:py-10">
-      <Progress index={index} />
+      <Progress index={index} steps={canRemind ? STEPS : STEPS.slice(0, 2)} />
 
       <header className="mt-3 [@media(min-height:700px)]:mt-5">
-        {step === 'place' && (
-          /*
-            Kanko beside the hello rather than centred above it: a centred
-            block over a left-aligned heading broke the page's one line of
-            alignment, and the stacked version cost the map about 170px.
-          */
-          <div className="mb-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+        <div className="flex items-center gap-2">
+          {step === 'place' && (
             <Kanko
               mood="hello"
-              size={88}
+              size={92}
               priority
-              className="size-[88px] shrink-0"
+              transparent
+              className="w-1/4 max-w-24 shrink-0"
             />
-            <p className="min-w-0">
-              <span className="block font-display text-section font-extrabold text-foreground">
-                Hi, I’m Kanko.
-              </span>
-              <span className="mt-1 block text-muted-foreground">
-                Let’s work out what sets your mouth sores off, one day at a
-                time.
-              </span>
+          )}
+          <div>
+            <h1 className="text-title">{copy.title}</h1>
+            <p className="prose-measure mt-2 text-muted-foreground">
+              {copy.body}
             </p>
           </div>
+        </div>
+        {!sore && step === 'place' && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="mx-auto mt-2 flex min-h-11 rounded-full bg-card text-primary"
+            disabled={saving}
+            onClick={() => leave(false)}
+          >
+            No sore today <ArrowRight aria-hidden />
+          </Button>
         )}
-        <h1 className="text-title">{copy.title}</h1>
-        <p className="prose-measure mt-2 text-muted-foreground">{copy.body}</p>
       </header>
 
-      <div className="mt-4 flex-1 [@media(min-height:700px)]:mt-6">
+      <div className="mt-4 flex-1">
         {/* The header already says where to tap, so the map's own
             "tap where the sore is" line would say it twice. */}
-        {step === 'place' && <MouthMap user={user} addHint={null} />}
+        {step === 'place' && (
+          <>
+            <div className="rounded-worksheet bg-card p-2.5">
+              <MouthMap
+                user={user}
+                showMirrorNote={false}
+                addHint={null}
+                placedHint="Tap again to move it."
+              />
+            </div>
+            <p className="mt-3 text-center text-sm text-muted-foreground">
+              Your left is on the left, like a mirror.
+            </p>
+          </>
+        )}
 
         {step === 'measure' && sore && (
           <FirstReading sore={sore} onChange={updateSore} />
@@ -174,66 +197,72 @@ function Flow({ user }: { user: User }) {
 
       {/* Sticky so the way forward is under the thumb however tall the map
           or the sliders above it turn out to be. */}
-      <div className="sticky bottom-0 mt-6 flex items-center gap-2 bg-background pb-1 pt-3">
-        {index > 0 && (
-          <Button
-            type="button"
-            variant="outline"
-            size="touch"
-            onClick={() => {
-              tap();
-              setStep(STEPS[index - 1]);
-            }}
-            aria-label="Back a step"
-            className="px-3"
-          >
-            <ArrowLeft aria-hidden="true" />
-          </Button>
-        )}
+      {sore && (
+        <>
+          <div className="sticky bottom-0 mt-6 flex items-center gap-2 bg-background pb-1 pt-3">
+            {index > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="touch"
+                onClick={() => {
+                  tap();
+                  setStep(STEPS[index - 1]);
+                }}
+                aria-label="Back a step"
+                className="px-3"
+              >
+                <ArrowLeft aria-hidden="true" />
+              </Button>
+            )}
 
-        {step === 'ready' ? (
-          <Button
-            type="button"
-            size="touch"
-            className="flex-1"
-            disabled={saving}
-            onClick={() => {
-              tap();
-              leave(true);
-            }}
-          >
-            <BusyIcon busy={saving}><Check aria-hidden="true" /></BusyIcon>
-            {saving ? 'Saving…' : 'Start tracking'}
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            size="touch"
-            className="flex-1"
-            disabled={!sore}
-            onClick={() => {
-              tap();
-              setStep(STEPS[index + 1]);
-            }}
-          >
-            {sore ? 'Next' : 'Tap the spot to continue'}
-            {sore && <ArrowRight aria-hidden="true" />}
-          </Button>
-        )}
-      </div>
+            {step === 'ready' || (step === 'measure' && !canRemind) ? (
+              <Button
+                type="button"
+                size="touch"
+                className="flex-1"
+                disabled={saving}
+                onClick={() => {
+                  tap();
+                  leave(true);
+                }}
+              >
+                <BusyIcon busy={saving}>
+                  <Check aria-hidden="true" />
+                </BusyIcon>
+                {saving ? 'Saving…' : 'Start tracking'}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                size="touch"
+                className="flex-1"
+                disabled={saving}
+                onClick={() => {
+                  tap();
+                  setStep(STEPS[index + 1]);
+                }}
+              >
+                Next
+                <ArrowRight aria-hidden="true" />
+              </Button>
+            )}
+          </div>
 
-      {/* A way out on every step. Someone signing up without a sore in their
+          {/* A way out on every step. Someone signing up without a sore in their
           mouth right now is a normal case, not a dropout. */}
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="mx-auto mt-1 text-muted-foreground"
-        disabled={saving}
-        onClick={() => leave(false)}
-      >
-        {sore ? 'Skip for now' : 'I don’t have one right now'}
-      </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="touch"
+            className="mx-auto mt-1 text-muted-foreground"
+            disabled={saving}
+            onClick={() => leave(false)}
+          >
+            Discard and skip
+          </Button>
+        </>
+      )}
     </div>
   );
 }
@@ -241,7 +270,7 @@ function Flow({ user }: { user: User }) {
 const COPY: Record<Step, { title: string; body: string }> = {
   place: {
     title: 'Where is it?',
-    body: 'Tap the spot on the map. Cheeks and lips are in the tabs, and a second tap moves the mark.'
+    body: 'Tap the spot or pick a name.'
   },
   measure: {
     title: 'How big, and how bad?',
@@ -253,11 +282,11 @@ const COPY: Record<Step, { title: string; body: string }> = {
   }
 };
 
-/** Three steps, so the bar has three parts. */
-function Progress({ index }: { index: number }) {
+/** Only native users have a reminder step. */
+function Progress({ index, steps }: { index: number; steps: readonly Step[] }) {
   return (
     <div className="flex items-center gap-1.5" aria-hidden="true">
-      {STEPS.map((name, i) => (
+      {steps.map((name, i) => (
         <span
           key={name}
           className={cn(

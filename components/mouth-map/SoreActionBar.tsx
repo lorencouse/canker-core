@@ -72,6 +72,12 @@ export function useMapActions() {
       // On failure the session stays open with the edits intact, so the
       // user can retry rather than redo.
       if (!result.ok) return showFailure(result.error);
+      const saved = (s: Sore) =>
+        result.revisions?.[s.id]
+          ? { ...s, revision: result.revisions[s.id] }
+          : s;
+      setSores((prev) => prev.map(saved));
+      setSelectedSore((prev) => prev && saved(prev));
       notify('success');
       setSnapshot(null);
       setMode('view');
@@ -98,7 +104,7 @@ export function useMapActions() {
     setBusy(true);
     try {
       const result = await runWrite(
-        () => deleteSore(sore.id),
+        () => deleteSore(sore.id, sore.revision),
         'Could not delete the sore. Try again.'
       );
       if (!result.ok) {
@@ -106,7 +112,10 @@ export function useMapActions() {
         return false;
       }
       // Photos never reached the server, so only this device can delete them.
-      await deletePhotosFor(sore.readings.map((r) => r.id));
+      await deletePhotosFor(
+        sore.user_id,
+        sore.readings.map((r) => r.id)
+      );
       setSores((prev) => prev.filter((s) => s.id !== sore.id));
       setSelectedSore((current) => (current?.id === sore.id ? null : current));
       notify('warning');
@@ -164,8 +173,7 @@ export function EditingBar({ place }: { place: 'map' | 'detail' }) {
          * map and Done would be a scroll away; on a phone it floats over the
          * tab bar instead, like Today's Save.
          */
-        place === 'detail' &&
-          'floating-action-bar keyboard-hides'
+        place === 'detail' && 'floating-action-bar keyboard-hides'
       )}
     >
       <Button

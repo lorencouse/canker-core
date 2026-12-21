@@ -42,20 +42,20 @@ export default function TriggerEvidence() {
 
   const readout = {
     'too-few': {
-      title: `${sores} sores is not enough to read anything from`,
-      body: `Below about ${MIN_SORES}, a run of sores preceded by stress is the sort of thing that happens by chance often enough to be unremarkable. This is the least satisfying answer and the correct one: the question needs more sores, not better thinking about the ones you have.`
+      title: 'Too few starts to compare',
+      body: `Use at least ${MIN_SORES} different start dates. Count sores that appeared on the same day together.`
     },
     saturated: {
-      title: 'Stress cannot be tested against a life this stressful',
-      body: `With ${triggerDaysPerWeek} stressful days in a typical week, ${asPercent(expected)} of all three-day windows contain one — so almost any sore, for any reason, arrives after a stressful day. The tally cannot come out any other way, which means it is not evidence. Worth logging the other triggers instead, and worth knowing that this is a fact about the last year of your life rather than about your mouth.`
+      title: 'Stress is common in the estimate',
+      body: `At ${triggerDaysPerWeek} stressful days a week, the estimate already covers ${asPercent(expected)} of three-day periods. That leaves little room for a difference.`
     },
     above: {
-      title: 'That clears the base rate — worth watching',
-      body: `Stress preceded ${asPercent(observed)} of your sores, against ${asPercent(expected)} expected from how often your days are stressful anyway. That gap is the only version of this question that means anything, and it is still a pattern to keep testing rather than a cause. The next five sores are what confirm or dissolve it.`
+      title: 'Above the estimate',
+      body: `You reported stress before ${asPercent(observed)} of starts, compared with an estimated ${asPercent(expected)} of three-day periods. This comparison cannot establish cause.`
     },
     'at-or-below': {
-      title: 'This is what no connection looks like',
-      body: `Stress preceded ${asPercent(observed)} of your sores — and with ${triggerDaysPerWeek} stressful days a week, ${asPercent(expected)} is what you would get if stress had nothing to do with them at all. The tally feels like evidence and is not. It is the single most common way a trigger gets convicted on a coincidence.`
+      title: 'No clear difference above the estimate',
+      body: `You reported stress before ${asPercent(observed)} of starts. The estimate is ${asPercent(expected)}. We flag a difference only with at least two matches and a gap above 15 percentage points.`
     }
   }[verdict];
 
@@ -65,13 +65,14 @@ export default function TriggerEvidence() {
         Test your own stress tally
       </figcaption>
       <p className="mt-1 text-sm text-muted-foreground">
-        Against how often an ordinary week of yours is stressful.
+        Count each start date once. This estimate uses your typical week.
+        Insights uses your recorded three-day periods.
       </p>
 
       <div className="mt-6 space-y-6">
         <div>
           <div className="flex items-baseline justify-between">
-            <Label htmlFor="ev-sores">Sores you can put dates to</Label>
+            <Label htmlFor="ev-sores">Distinct sore start dates</Label>
             <span className="tabular text-sm font-semibold">{sores}</span>
           </div>
           <Slider
@@ -85,7 +86,7 @@ export default function TriggerEvidence() {
             min={1}
             max={20}
             step={1}
-            aria-label="Sores you can put dates to"
+            aria-label="Distinct sore start dates"
           />
         </div>
 
@@ -104,7 +105,7 @@ export default function TriggerEvidence() {
             min={0}
             max={sores}
             step={1}
-            aria-label="Sores with a stressful day in the three days before"
+            aria-label="Starts with a stressful day in the three days before"
           />
         </div>
 

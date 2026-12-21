@@ -54,10 +54,10 @@ export default function TodayPhone() {
         />
         <span className="min-w-0">
           <span className="block font-display text-subhead font-bold leading-tight">
-            Coffee came before 2 of 3 sores
+            Coffee showed up more often
           </span>
           <span className="mt-0.5 block text-sm text-muted-foreground">
-            Pattern, not proof
+            Before 4 of 5 starts vs. 2 of 10 other periods
           </span>
         </span>
       </figcaption>

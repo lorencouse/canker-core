@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { Check, NotebookPen } from 'lucide-react';
+import Kanko from '@/components/kanko/Kanko';
+import { useActionSheet } from '@/components/ui/action-sheet';
+import { Check, Copy, RefreshCcw, NotebookPen } from 'lucide-react';
 
 import { StarMark } from '@/components/graphics/Sparkles';
 
@@ -73,6 +75,9 @@ export default function SoreStep({
   /** Reports a save in flight, so the flow holds its close and skip. */
   onBusy?: (busy: boolean) => void;
 }) {
+  const actions = useActionSheet();
+  const [latestNote, setLatestNote] = useState<string | null>();
+  const [copied, setCopied] = useState(false);
   const loggedToday = hasReadingOn(sore, now);
   // A note describes its own day, so only today's is brought back.
   const initialNote = loggedToday ? (latestReading(sore)?.note ?? '') : '';
@@ -94,9 +99,10 @@ export default function SoreStep({
   }, [pendingPhoto, loggedToday]);
   useEffect(
     () => () => {
-      if (unsavedPhoto.current) deletePhotosFor([appendId]);
+      if (unsavedPhoto.current)
+        deletePhotosFor(sore.user_id, [appendId], false);
     },
-    [appendId]
+    [appendId, sore.user_id]
   );
 
   const changed =
@@ -112,16 +118,16 @@ export default function SoreStep({
 
   const save = async (): Promise<Sore | null> => {
     const next = entered();
-    const result = await runWrite(() =>
-      upsertSores([next], localTimeZone())
-    );
+    const result = await runWrite(() => upsertSores([next], localTimeZone()));
     if (!result.ok) {
-      showFailure(result.error);
+      if (result.latestNote !== undefined) setLatestNote(result.latestNote);
+      else showFailure(result.error);
       return null;
     }
     unsavedPhoto.current = false;
-    onChange(next);
-    return next;
+    const saved = { ...next, revision: result.revisions?.[next.id] };
+    onChange(saved);
+    return saved;
   };
 
   const run = async (work: () => Promise<boolean>) => {
@@ -148,12 +154,89 @@ export default function SoreStep({
       const written = changed ? await save() : sore;
       if (!written) return false;
       const healedAt = new Date().toISOString();
-      if (!(await writeHealed(sore.id, healedAt))) return false;
-      onChange({ ...written, healed_at: healedAt });
+      const updated = await writeHealed(written, healedAt);
+      if (!updated) return false;
+      onChange(updated);
       return true;
     });
   };
 
+  if (latestNote !== undefined) {
+    const reload = async () => {
+      if (
+        (await actions.ask(
+          'Discard this draft?',
+          [{ title: 'Discard and reload', style: 'destructive' }],
+          'Reloading closes this check-in and replaces your unsaved changes.'
+        )) !== 0
+      )
+        return;
+      if (unsavedPhoto.current)
+        await deletePhotosFor(sore.user_id, [appendId], false);
+      window.location.reload();
+    };
+    return (
+      <StepBody className="gap-4">
+        <div role="alert" className="flex items-center gap-3">
+          <Kanko mood="gentle" size={88} transparent className="w-1/4" />
+          <div>
+            <StepHeading>
+              {note ? 'Your note is still here' : 'Your draft is still here'}
+            </StepHeading>
+            <p className="mt-2 text-muted-foreground">
+              This sore changed elsewhere.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <strong className="truncate text-subhead">{sore.zone}</strong>Today
+        </div>
+        <Label htmlFor="draft-note">Your unsaved note</Label>
+        <Textarea
+          id="draft-note"
+          rows={3}
+          value={note}
+          maxLength={500}
+          onChange={(e) => {
+            setNote(e.target.value);
+            setCopied(false);
+          }}
+        />
+        <div className="rounded-worksheet bg-card p-4">
+          <p className="text-sm text-muted-foreground">Latest saved note</p>
+          <p
+            className="whitespace-pre-wrap font-bold [overflow-wrap:anywhere]"
+            data-selectable
+          >
+            {latestNote || 'No saved note for today.'}
+          </p>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Copy your note before reloading. Reloading replaces this draft.
+        </p>
+        <Button
+          size="touch"
+          disabled={!note}
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(note);
+              setCopied(true);
+            } catch {
+              showFailure('Select your note and copy it manually.');
+            }
+          }}
+        >
+          <Copy aria-hidden />
+          {copied ? 'Copied' : 'Copy my note'}
+        </Button>
+        <Button size="touch" variant="ghost" onClick={reload}>
+          <RefreshCcw aria-hidden />
+          Reload saved note
+        </Button>
+        {actions.sheet}
+      </StepBody>
+    );
+  }
   const last = latestReading(sore);
   const meta = loggedToday
     ? 'logged today'
@@ -192,6 +275,8 @@ export default function SoreStep({
       <div className="flex flex-wrap items-center gap-2">
         <PhotoControl
           variant="chip"
+          ownerId={sore.user_id}
+          persisted={loggedToday}
           readingId={readingId}
           onTaken={() => setPendingPhoto(true)}
         />

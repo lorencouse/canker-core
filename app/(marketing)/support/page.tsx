@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
   path: '/support'
 });
 
-const linkClass = 'text-primary hover:underline';
+const linkClass = 'text-primary underline underline-offset-4';
 
 export default function SupportPage() {
   return (
@@ -34,9 +34,8 @@ export default function SupportPage() {
       <section>
         <h2>Your account and data</h2>
         <p>
-          To download everything you have logged, or to delete your account and
-          every reading attached to it, open Settings: Export data and Delete
-          account are both there. See{' '}
+          Open Export history in Settings to save your readings and daily logs
+          as two CSV files. Save both before choosing Delete account. See{' '}
           <Link href="/privacy" className={linkClass}>
             the privacy page
           </Link>{' '}

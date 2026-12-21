@@ -1,7 +1,8 @@
 import { headers } from 'next/headers';
 
 import { auth } from '@/lib/auth';
-import { getSores } from '@/lib/queries';
+import { dailyCsv } from '@/utils/export-days';
+import { getDayLogs, getAllCheckIns, getSores } from '@/lib/queries';
 import { csvCell } from '@/utils/csv';
 
 /**
@@ -11,10 +12,19 @@ import { csvCell } from '@/utils/csv';
  * sore stores are not something a spreadsheet can chart. Dates are kept as
  * the ISO strings that were recorded, so the time zone is explicit.
  */
-export async function GET() {
+export async function GET(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user)
     return new Response('Sign in to export.', { status: 401 });
+
+  const stamp = new Date().toISOString().slice(0, 10);
+  if (new URL(request.url).searchParams.get('file') === 'days') {
+    const [logs, checks] = await Promise.all([
+      getDayLogs(session.user.id),
+      getAllCheckIns(session.user.id)
+    ]);
+    return download(dailyCsv(logs, checks), `canker-core-days-${stamp}.csv`);
+  }
 
   const sores = await getSores(session.user.id);
 
@@ -52,12 +62,14 @@ export async function GET() {
   }
 
   const csv = rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
-  const stamp = new Date().toISOString().slice(0, 10);
+  return download(csv, `canker-core-${stamp}.csv`);
+}
 
+function download(csv: string, filename: string) {
   return new Response(csv, {
     headers: {
       'content-type': 'text/csv; charset=utf-8',
-      'content-disposition': `attachment; filename="canker-core-${stamp}.csv"`,
+      'content-disposition': `attachment; filename="${filename}"`,
       'cache-control': 'no-store'
     }
   });

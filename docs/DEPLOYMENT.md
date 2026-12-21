@@ -191,9 +191,9 @@ runtime.
 | `SMTP_USERNAME` / `SMTP_PASSWORD` | The mailbox that sends auth email |
 | `EMAIL_FROM` | e.g. `Canker Core <no-reply@cankercore.com>` |
 
-> Without `SMTP_USERNAME`/`SMTP_PASSWORD` the app logs auth emails to the
-> container log instead of sending them. Fine locally, **not** in production —
-> password resets and magic links would silently never arrive.
+> Production startup requires both SMTP credentials and a valid port. Check
+> delivery in a sandbox before switching the image tag. Only development
+> servers may print local sign-in links when credentials are blank.
 
 ### 5. OAuth callback URLs
 

@@ -379,6 +379,7 @@ export default function MouthMap({
     const sore: Sore = {
       id: uuidv4(),
       user_id: user.id ?? '',
+      revision: null,
       view,
       x: pct.x,
       y: pct.y,
@@ -416,7 +417,10 @@ export default function MouthMap({
       <div
         role="tablist"
         aria-label="Part of the mouth"
-        className="grid grid-cols-3 gap-1 rounded-full border-2 border-border bg-card p-1"
+        className={cn(
+          'grid grid-cols-3 gap-1 rounded-full p-1',
+          addHint === null ? 'bg-secondary' : 'border-2 border-border bg-card'
+        )}
       >
         {MOUTH_VIEWS.map((v) => {
           const count = visibleSores.filter((s) => s.view === v).length;
@@ -435,7 +439,9 @@ export default function MouthMap({
                 // 44px tall on touch so a mis-aimed thumb still lands.
                 'flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-[15px] press lg:h-10',
                 view === v
-                  ? 'bg-primary font-bold text-primary-foreground'
+                  ? addHint === null
+                    ? 'bg-card font-bold text-foreground shadow-sm'
+                    : 'bg-primary font-bold text-primary-foreground'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               )}
             >
@@ -447,7 +453,7 @@ export default function MouthMap({
       </div>
 
       <div
-        className="surface-canvas"
+        className={cn('surface-canvas', addHint === null && 'border-0')}
         // Zoom from the keyboard while focus is on the map or a sore.
         onKeyDown={(e) => {
           if (e.target instanceof HTMLButtonElement) return;
@@ -556,9 +562,7 @@ export default function MouthMap({
             aria-label="Place a sore by naming the part of the mouth"
           >
             <SelectValue
-              placeholder={
-                placed ? 'Or move it by name…' : 'Or place it by name…'
-              }
+              placeholder={placed ? 'Move by name' : 'Choose by name'}
             />
           </SelectTrigger>
           <SelectContent>

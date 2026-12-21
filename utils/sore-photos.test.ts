@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  deleteAllPhotos,
+  deleteAccountPhotos,
   deletePhotosFor,
   photoFor,
   photosSupported,
@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   available: new Set(['Camera', 'Filesystem']),
   getPhoto: vi.fn(),
   writeFile: vi.fn(),
+  rename: vi.fn(),
   stat: vi.fn(),
   deleteFile: vi.fn(),
   rmdir: vi.fn(),
@@ -36,6 +37,7 @@ vi.mock('@capacitor/camera', () => ({
 vi.mock('@capacitor/filesystem', () => ({
   Filesystem: {
     writeFile: mocks.writeFile,
+    rename: mocks.rename,
     stat: mocks.stat,
     deleteFile: mocks.deleteFile,
     rmdir: mocks.rmdir,
@@ -73,16 +75,16 @@ describe('photosSupported', () => {
 });
 
 describe('takePhoto', () => {
-  it('writes the photo to sore-photos/<readingId>.jpg outside every backup', async () => {
+  it('writes the photo to an account-specific path outside every backup', async () => {
     mocks.getPhoto.mockResolvedValue({ base64String: 'abc', format: 'jpeg' });
     mocks.writeFile.mockResolvedValue({
       uri: 'file:///data/sore-photos/r1.jpg'
     });
 
-    const uri = await takePhoto('r1');
+    const uri = await takePhoto('A', 'r1');
 
     expect(mocks.writeFile).toHaveBeenCalledWith({
-      path: 'sore-photos/r1.jpg',
+      path: 'sore-photos/user-41/r1.jpg',
       data: 'abc',
       directory: 'LIBRARY_NO_CLOUD',
       recursive: true
@@ -94,9 +96,9 @@ describe('takePhoto', () => {
     mocks.getPhoto.mockResolvedValue({ base64String: 'abc', format: 'jpeg' });
     mocks.mkdir.mockRejectedValue(new Error('Directory exists'));
     mocks.writeFile.mockResolvedValue({ uri: 'file:///x.jpg' });
-    await takePhoto('r1');
+    await takePhoto('A', 'r1');
     expect(mocks.mkdir).toHaveBeenCalledWith({
-      path: 'sore-photos',
+      path: 'sore-photos/user-41',
       directory: 'LIBRARY_NO_CLOUD',
       recursive: true
     });
@@ -108,7 +110,7 @@ describe('takePhoto', () => {
   it('never saves to the gallery', async () => {
     mocks.getPhoto.mockResolvedValue({ base64String: 'abc', format: 'jpeg' });
     mocks.writeFile.mockResolvedValue({ uri: 'file:///x.jpg' });
-    await takePhoto('r1');
+    await takePhoto('A', 'r1');
     expect(mocks.getPhoto).toHaveBeenCalledWith(
       expect.objectContaining({ saveToGallery: false })
     );
@@ -116,18 +118,18 @@ describe('takePhoto', () => {
 
   it('returns null without throwing when the camera is cancelled', async () => {
     mocks.getPhoto.mockRejectedValue(new Error('User cancelled photos app'));
-    await expect(takePhoto('r1')).resolves.toBeNull();
+    await expect(takePhoto('A', 'r1')).resolves.toBeNull();
     expect(mocks.writeFile).not.toHaveBeenCalled();
   });
 
   it('passes on a real failure so the caller can say so', async () => {
     mocks.getPhoto.mockRejectedValue(new Error('User denied access to camera'));
-    await expect(takePhoto('r1')).rejects.toThrow(/denied/);
+    await expect(takePhoto('A', 'r1')).rejects.toThrow(/denied/);
   });
 
   it('does nothing where photos are not supported', async () => {
     mocks.native = false;
-    await expect(takePhoto('r1')).resolves.toBeNull();
+    await expect(takePhoto('A', 'r1')).resolves.toBeNull();
     expect(mocks.getPhoto).not.toHaveBeenCalled();
   });
 });
@@ -138,23 +140,23 @@ describe('photoFor', () => {
       uri: 'file:///data/sore-photos/r1.jpg',
       mtime: 1700000000000
     });
-    await expect(photoFor('r1')).resolves.toBe(
+    await expect(photoFor('A', 'r1')).resolves.toBe(
       'capacitor:///data/sore-photos/r1.jpg?v=1700000000000'
     );
     expect(mocks.stat).toHaveBeenCalledWith({
-      path: 'sore-photos/r1.jpg',
+      path: 'sore-photos/user-41/r1.jpg',
       directory: 'LIBRARY_NO_CLOUD'
     });
   });
 
   it('returns null when the reading has none', async () => {
     mocks.stat.mockRejectedValue(new Error('File does not exist'));
-    await expect(photoFor('r1')).resolves.toBeNull();
+    await expect(photoFor('A', 'r1')).resolves.toBeNull();
   });
 
   it('returns null where photos are not supported', async () => {
     mocks.native = false;
-    await expect(photoFor('r1')).resolves.toBeNull();
+    await expect(photoFor('A', 'r1')).resolves.toBeNull();
     expect(mocks.stat).not.toHaveBeenCalled();
   });
 });
@@ -165,33 +167,59 @@ describe('deletePhotosFor', () => {
       .mockRejectedValueOnce(new Error('File does not exist'))
       .mockResolvedValueOnce(undefined);
 
-    await expect(deletePhotosFor(['r1', 'r2'])).resolves.toBeUndefined();
+    await expect(deletePhotosFor('A', ['r1', 'r2'])).resolves.toBeUndefined();
 
     expect(mocks.deleteFile).toHaveBeenCalledWith({
-      path: 'sore-photos/r1.jpg',
+      path: 'sore-photos/user-41/r1.jpg',
       directory: 'LIBRARY_NO_CLOUD'
     });
     expect(mocks.deleteFile).toHaveBeenCalledWith({
-      path: 'sore-photos/r2.jpg',
+      path: 'sore-photos/user-41/r2.jpg',
       directory: 'LIBRARY_NO_CLOUD'
     });
   });
 
   it('does nothing where photos are not supported', async () => {
     mocks.native = false;
-    await deletePhotosFor(['r1']);
+    await deletePhotosFor('A', ['r1']);
     expect(mocks.deleteFile).not.toHaveBeenCalled();
   });
 });
 
-describe('deleteAllPhotos', () => {
-  it('removes the whole photo folder and ignores a missing one', async () => {
+describe('deleteAccountPhotos', () => {
+  it('removes only the account photo folder and ignores a missing one', async () => {
     mocks.rmdir.mockRejectedValue(new Error('Folder does not exist'));
-    await expect(deleteAllPhotos()).resolves.toBeUndefined();
+    await expect(deleteAccountPhotos('A', [])).resolves.toBeUndefined();
     expect(mocks.rmdir).toHaveBeenCalledWith({
-      path: 'sore-photos',
+      path: 'sore-photos/user-41',
       directory: 'LIBRARY_NO_CLOUD',
       recursive: true
     });
+  });
+});
+
+it('deletes B without touching A, the shared root or orphaned photos', async () => {
+  mocks.rmdir.mockResolvedValue(undefined);
+  mocks.deleteFile.mockResolvedValue(undefined);
+  await deleteAccountPhotos('B', ['r2', '../bad']);
+  expect(mocks.rmdir.mock.calls.map(([arg]) => arg.path)).toEqual([
+    'sore-photos/user-42'
+  ]);
+  expect(mocks.deleteFile.mock.calls.map(([arg]) => arg.path)).toEqual([
+    'sore-photos/r2.jpg'
+  ]);
+});
+it('only migrates a known persisted legacy reading', async () => {
+  mocks.stat.mockRejectedValueOnce(new Error('File does not exist'));
+  await photoFor('A', 'r1', false);
+  expect(mocks.rename).not.toHaveBeenCalled();
+  mocks.stat
+    .mockRejectedValueOnce({ code: 'OS-PLUG-FILE-0008' })
+    .mockResolvedValue({ uri: 'file:///r1', mtime: 1 });
+  await photoFor('A', 'r1');
+  expect(mocks.rename).toHaveBeenCalledWith({
+    directory: 'LIBRARY_NO_CLOUD',
+    from: 'sore-photos/r1.jpg',
+    to: 'sore-photos/user-41/r1.jpg'
   });
 });

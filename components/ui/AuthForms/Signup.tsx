@@ -1,5 +1,6 @@
 'use client';
 
+import { withReturnPath } from '@/utils/auth-helpers/settings';
 import React, { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -23,9 +24,10 @@ function messageFromParams(params: URLSearchParams): Message | null {
 
 interface SignUpProps {
   allowEmail: boolean;
+  next: string;
 }
 
-export default function SignUp({ allowEmail }: SignUpProps) {
+export default function SignUp({ allowEmail, next }: SignUpProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -78,6 +80,7 @@ export default function SignUp({ allowEmail }: SignUpProps) {
         </Alert>
       )}
       <form noValidate onSubmit={handleSubmit} className="grid gap-4">
+        <input type="hidden" name="next" value={next} />
         <AuthField
           id="email"
           name="email"
@@ -102,13 +105,13 @@ export default function SignUp({ allowEmail }: SignUpProps) {
       <AuthLinks
         links={[
           {
-            href: '/signin/password_signin',
+            href: withReturnPath('/signin/password_signin', next),
             label: 'Already have an account? Sign in'
           },
           ...(allowEmail
             ? [
                 {
-                  href: '/signin/email_signin',
+                  href: withReturnPath('/signin/email_signin', next),
                   label: 'Email me a sign-in link'
                 }
               ]

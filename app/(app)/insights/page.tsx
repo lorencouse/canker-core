@@ -1,5 +1,10 @@
 import InsightsLayout from './insights-layout';
-import { getDayLogs, getSores, getUser } from '@/lib/queries';
+import {
+  getAllCheckIns,
+  getDayLogs,
+  getSores,
+  getUser
+} from '@/lib/queries';
 import { redirect } from 'next/navigation';
 
 export const metadata = {
@@ -13,7 +18,11 @@ export default async function InsightsPage() {
     redirect('/signin/password_signin');
   }
 
-  const [sores, dayLogs] = await Promise.all([getSores(user.id), getDayLogs(user.id)]);
+  const [sores, dayLogs, checks] = await Promise.all([
+    getSores(user.id),
+    getDayLogs(user.id),
+    getAllCheckIns(user.id)
+  ]);
 
-  return <InsightsLayout sores={sores} dayLogs={dayLogs} />;
+  return <InsightsLayout sores={sores} dayLogs={dayLogs} checks={checks} />;
 }

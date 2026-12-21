@@ -87,12 +87,10 @@ export default function SoreQuickCard({
   const save = async (next: Sore) => {
     setBusy(true);
     try {
-      const result = await runWrite(() =>
-        upsertSores([next], localTimeZone())
-      );
+      const result = await runWrite(() => upsertSores([next], localTimeZone()));
       if (!result.ok) return showFailure(result.error);
       notify('success');
-      onChange(next);
+      onChange({ ...next, revision: result.revisions?.[next.id] });
       setDraft(null);
       toast({ title: 'Saved today’s reading.' });
     } finally {
@@ -121,13 +119,14 @@ export default function SoreQuickCard({
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 pr-11">
         <SoreThumb sore={sore} size={48} />
         <div className="min-w-0">
-          <p aria-hidden="true" className="truncate font-display text-subhead font-semibold">
+          <p
+            aria-hidden="true"
+            className="truncate font-display text-subhead font-semibold"
+          >
             {sore.zone}
           </p>
           <p className="tabular truncate text-sm text-muted-foreground">
-            {sore.healed_at
-              ? 'Healed'
-              : `Day ${dayNumberOf(sore, now)}`}
+            {sore.healed_at ? 'Healed' : `Day ${dayNumberOf(sore, now)}`}
           </p>
         </div>
         {!draft && !sore.healed_at && (
@@ -181,7 +180,9 @@ export default function SoreQuickCard({
               }}
               disabled={busy}
             >
-              <BusyIcon busy={busy}><Check aria-hidden="true" /></BusyIcon>
+              <BusyIcon busy={busy}>
+                <Check aria-hidden="true" />
+              </BusyIcon>
               Save
             </Button>
           </div>
@@ -212,7 +213,9 @@ export default function SoreQuickCard({
               disabled={busy}
             >
               <Check aria-hidden="true" />
-              {lastWasYesterday(sore, now) ? 'Same as yesterday' : 'Same as last time'}
+              {lastWasYesterday(sore, now)
+                ? 'Same as yesterday'
+                : 'Same as last time'}
             </Button>
           ) : (
             <span />

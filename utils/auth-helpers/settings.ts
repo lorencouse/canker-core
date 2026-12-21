@@ -75,3 +75,16 @@ export function safeNext(raw: unknown): string {
     return DEFAULT_AFTER_SIGN_IN;
   return value;
 }
+
+/** Carry a single validated return path through auth choices and first use. */
+export function withReturnPath(view: string, destination: unknown): string {
+  const next = safeNext(destination);
+  return next === DEFAULT_AFTER_SIGN_IN || next.startsWith('/welcome')
+    ? view
+    : `${view}?next=${encodeURIComponent(next)}`;
+}
+
+export function afterWelcome(raw: unknown): string {
+  const next = safeNext(raw);
+  return next.startsWith('/welcome') ? DEFAULT_AFTER_SIGN_IN : next;
+}

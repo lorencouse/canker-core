@@ -41,14 +41,16 @@ export const getUser = cache(async (): Promise<User | null> => {
  * flag exists to prevent. A primary-key lookup on a one-row-per-person
  * table, deduped per render by cache(), is the cheaper mistake.
  */
-export const getOnboardedAt = cache(async (userId: string): Promise<string | null> => {
-  const rows = await query<{ onboarded_at: string | null }>(
-    `select to_jsonb("onboardedAt") #>> '{}' as onboarded_at
+export const getOnboardedAt = cache(
+  async (userId: string): Promise<string | null> => {
+    const rows = await query<{ onboarded_at: string | null }>(
+      `select to_jsonb("onboardedAt") #>> '{}' as onboarded_at
        from "user" where id = $1`,
-    [userId]
-  );
-  return rows[0]?.onboarded_at ?? null;
-});
+      [userId]
+    );
+    return rows[0]?.onboarded_at ?? null;
+  }
+);
 
 /**
  * Every sore belonging to a user, newest first, each with its readings
@@ -61,7 +63,7 @@ export const getOnboardedAt = cache(async (userId: string): Promise<string | nul
 export const getSores = cache(async (userId: string): Promise<Sore[]> => {
   const rows = await query<Sore>(
     `select
-       s.id, s.user_id, s.view, s.x, s.y, s.zone,
+       s.xmin::text as revision, s.id, s.user_id, s.view, s.x, s.y, s.zone,
        to_jsonb(s.created_at) #>> '{}' as created_at,
        to_jsonb(s.healed_at)  #>> '{}' as healed_at,
        coalesce(
@@ -89,7 +91,10 @@ export const getSores = cache(async (userId: string): Promise<Sore[]> => {
     return {
       ...sore,
       view,
-      zone: sore.x === null || sore.y === null ? sore.zone : zoneFor(view, sore.x, sore.y)
+      zone:
+        sore.x === null || sore.y === null
+          ? sore.zone
+          : zoneFor(view, sore.x, sore.y)
     };
   });
 });
@@ -106,13 +111,22 @@ export const getDayLogs = cache(async (userId: string): Promise<DayLog[]> => {
 });
 
 /** How the user's last three check-ins ended, newest first. */
-export const getRecentCheckIns = cache(async (userId: string): Promise<CheckIn[]> => {
-  return query<CheckIn>(
-    `select to_char(day, 'YYYY-MM-DD') as day, status
+export const getRecentCheckIns = cache(
+  async (userId: string): Promise<CheckIn[]> => {
+    return query<CheckIn>(
+      `select to_char(day, 'YYYY-MM-DD') as day, status
      from check_ins
      where user_id = $1
      order by day desc
      limit 3`,
+      [userId]
+    );
+  }
+);
+
+export const getAllCheckIns = async (userId: string): Promise<CheckIn[]> =>
+  query<CheckIn>(
+    `select to_char(day, 'YYYY-MM-DD') as day, status
+     from check_ins where user_id = $1 order by day desc`,
     [userId]
   );
-});
