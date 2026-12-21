@@ -44,38 +44,46 @@ const clamp = (n: number, lo: number, hi: number) =>
 /** Thrown inside the transaction so a refused sore rolls back the whole save. */
 class SameDayReading extends Error {}
 
-/** Write one sore and bring its readings in line with the client's list. */
+class Conflict extends Error {}
+const conflict = {
+  ok: false,
+  error:
+    'This sore changed elsewhere. Your changes weren’t saved. Copy your note before reloading.'
+} as const;
+
+/** Every reading mutation also updates its parent in the same transaction.
+ * Comparing xmin in the UPDATE locks the row and rechecks after a racing writer.
+ * Never fall back to INSERT when a previously loaded row is gone. */
 async function writeSore(
   client: PoolClient,
   userId: string,
   sore: Sore,
   timeZone: string
 ) {
-  const { rowCount } = await client.query(
-    `insert into sores (id, user_id, view, x, y, zone, created_at, healed_at)
-     values ($1, $2, $3, $4, $5, $6, $7, $8)
-     on conflict (id) do update set
-       view      = excluded.view,
-       x         = excluded.x,
-       y         = excluded.y,
-       zone      = excluded.zone,
-       healed_at = excluded.healed_at
-     where sores.user_id = $2`,
-    [
-      sore.id,
-      // Ignore any user_id supplied by the client.
-      userId,
-      sore.view,
-      sore.x,
-      sore.y,
-      String(sore.zone).slice(0, 60),
-      sore.created_at,
-      sore.healed_at
-    ]
-  );
-  // A conflicting id owned by someone else updates nothing; leave their
-  // readings alone too.
-  if (!rowCount) return;
+  if (sore.revision === undefined) throw new Conflict();
+  const values = [
+    sore.id,
+    userId,
+    sore.view,
+    sore.x,
+    sore.y,
+    sore.zone.slice(0, 60)
+  ];
+  const result =
+    sore.revision === null
+      ? await client.query<{ revision: string }>(
+          `insert into sores (id,user_id,view,x,y,zone,created_at,healed_at)
+         values ($1,$2,$3,$4,$5,$6,$7,$8) on conflict do nothing
+         returning xmin::text as revision`,
+          [...values, sore.created_at, sore.healed_at]
+        )
+      : await client.query<{ revision: string }>(
+          `update sores set view=$3, x=$4, y=$5, zone=$6
+         where id=$1 and user_id=$2 and xmin::text=$7
+         returning xmin::text as revision`,
+          [...values, sore.revision]
+        );
+  if (!result.rowCount) throw new Conflict();
 
   const { rows: stored } = await client.query<{
     id: string;
@@ -91,13 +99,15 @@ async function writeSore(
   );
   if (clash) throw new SameDayReading(`sore ${sore.id} reading ${clash.id}`);
 
-  const keep = sore.readings.map((r) => r.id);
-  await client.query(
-    'delete from readings where sore_id = $1 and not (id = any($2::text[]))',
-    [sore.id, keep]
-  );
+  // There is no remove-reading operation. A partial list must never imply one.
+  const incoming = new Set(sore.readings.map((r) => r.id));
+  if (
+    incoming.size !== sore.readings.length ||
+    stored.some((r) => !incoming.has(r.id))
+  )
+    throw new Conflict();
   for (const r of sore.readings) {
-    await client.query(
+    const reading = await client.query(
       `insert into readings (id, sore_id, recorded_at, size, pain, note)
        values ($1, $2, $3, $4, $5, $6)
        on conflict (id) do update set
@@ -115,7 +125,9 @@ async function writeSore(
         r.note ? String(r.note).slice(0, 500) : null
       ]
     );
+    if (!reading.rowCount) throw new Conflict();
   }
+  return result.rows[0].revision;
 }
 
 /**
@@ -150,11 +162,25 @@ export async function upsertSores(
   const userId = await requireUserId();
   if (!userId) return NOT_SIGNED_IN;
 
+  const revisions: Record<string, string> = Object.create(null);
   try {
     await transaction(async (client) => {
-      for (const sore of sores) await writeSore(client, userId, sore, timeZone);
+      for (const sore of sores)
+        revisions[sore.id] = await writeSore(client, userId, sore, timeZone);
     });
   } catch (error) {
+    if (error instanceof Conflict) {
+      const reading = sores[0].readings.at(-1);
+      if (sores.length !== 1 || !reading) return conflict;
+      const { rows } = await pool.query<{ note: string | null }>(
+        `select r.note from readings r join sores s on s.id=r.sore_id
+         where s.user_id=$1 and s.id=$2
+           and (r.recorded_at at time zone $3)::date=($4::timestamptz at time zone $3)::date
+         order by r.recorded_at desc limit 1`,
+        [userId, sores[0].id, timeZone, reading.recorded_at]
+      );
+      return { ...conflict, latestNote: rows[0]?.note ?? null };
+    }
     if (error instanceof SameDayReading) {
       console.error('Refused second reading on one day:', error.message);
       return {
@@ -167,40 +193,45 @@ export async function upsertSores(
   }
 
   revalidate();
-  return { ok: true };
+  return { ok: true, ownerId: userId, revisions: { ...revisions } };
 }
 
 /** Mark a sore healed (an ISO timestamp) or reopen it (null). */
 export async function setSoreHealed(
   soreId: string,
-  healedAt: string | null
+  healedAt: string | null,
+  revision: Sore['revision']
 ): Promise<ActionResult> {
   const userId = await requireUserId();
   if (!userId) return NOT_SIGNED_IN;
 
   try {
-    await pool.query(
-      'update sores set healed_at = $1 where id = $2 and user_id = $3',
-      [healedAt, soreId, userId]
+    const result = await pool.query(
+      'update sores set healed_at = $1 where id = $2 and user_id = $3 and xmin::text=$4 returning xmin::text as revision',
+      [healedAt, soreId, userId, revision]
     );
+    if (!result.rowCount) return conflict;
+    revalidate();
+    return { ok: true, revisions: { [soreId]: result.rows[0].revision } };
   } catch (error) {
     console.error('Error updating healed state:', error);
     return { ok: false, error: 'Could not update the sore. Try again.' };
   }
-
-  revalidate();
-  return { ok: true };
 }
 
-export async function deleteSore(soreId: string): Promise<ActionResult> {
+export async function deleteSore(
+  soreId: string,
+  revision: Sore['revision']
+): Promise<ActionResult> {
   const userId = await requireUserId();
   if (!userId) return NOT_SIGNED_IN;
 
   try {
-    await pool.query('delete from sores where id = $1 and user_id = $2', [
-      soreId,
-      userId
-    ]);
+    const result = await pool.query(
+      'delete from sores where id = $1 and user_id = $2 and xmin::text=$3',
+      [soreId, userId, revision]
+    );
+    if (!result.rowCount) return conflict;
   } catch (error) {
     console.error('Error deleting sore:', error);
     return { ok: false, error: 'Could not delete the sore. Try again.' };

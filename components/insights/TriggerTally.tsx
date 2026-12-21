@@ -7,7 +7,12 @@ import Instrument from '@/components/insights/Instrument';
 import { triggerMeta } from '@/components/insights/triggers';
 import { Button } from '@/components/ui/button';
 import type { DayLog, Sore } from '@/types';
-import { logsSince, treatmentDays, triggersBeforeSores, type Tally } from '@/utils/insights';
+import {
+  logsSince,
+  treatmentDays,
+  triggersBeforeSores,
+  type Tally
+} from '@/utils/insights';
 
 /**
  * What was logged in the three days before each sore appeared, and what has
@@ -32,14 +37,16 @@ export default function TriggerTally({
   return (
     <Instrument
       title="Before a sore"
+      note="Counts by start date, excluding the start day"
       info={
         <>
           <p>
-            Each trigger you logged in the 3 days before a sore counts once for
-            that sore. {soresWithLogs} of {sores.length} sores have logs from
-            those days.
+            Each trigger counts once per start date, across the three days
+            before it. Start dates with earlier logs: {soresWithLogs}.
           </p>
-          <p>A repeat is worth a closer look. It is a pattern, not a verdict.</p>
+          <p>
+            A repeat is worth a closer look. It is a pattern, not a verdict.
+          </p>
         </>
       }
     >
@@ -52,7 +59,9 @@ export default function TriggerTally({
         </div>
       ) : tally.length === 0 ? (
         <p className="text-muted-foreground">
-          {soresWithLogs === 0 ? 'No logs before a sore yet.' : 'No triggers before a sore.'}
+          {soresWithLogs === 0
+            ? 'No logs before a sore yet.'
+            : 'No triggers before a sore.'}
         </p>
       ) : (
         <ol className="space-y-3">
@@ -71,7 +80,10 @@ export default function TriggerTally({
                 key={t.label}
                 className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-sm"
               >
-                <Pill aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+                <Pill
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 text-primary"
+                />
                 <span className="min-w-0 truncate">{t.label}</span>
                 <span className="tabular whitespace-nowrap text-muted-foreground">
                   {t.count} {t.count === 1 ? 'day' : 'days'}
@@ -109,7 +121,7 @@ function TriggerRow({ item, of }: { item: Tally; of: number }) {
       </div>
       <span className="tabular text-sm font-semibold">
         <span className="sr-only">
-          {item.count} of {of} sores
+          {item.count} of {of} start dates
         </span>
         <span aria-hidden="true">
           {item.count}/{of}

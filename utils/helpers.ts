@@ -1,5 +1,3 @@
-
-
 export const getURL = (path: string = '') => {
   // SITE_URL is checked first and is deliberately *not* a NEXT_PUBLIC_ variable:
   // Next.js inlines NEXT_PUBLIC_* at build time, so a baked-in value cannot be
@@ -34,9 +32,6 @@ export const getURL = (path: string = '') => {
   return path ? `${url}/${path}` : url;
 };
 
-
-
-
 const toastKeyMap: { [key: string]: string[] } = {
   status: ['status', 'status_description'],
   error: ['error', 'error_description']
@@ -52,7 +47,8 @@ const getToastRedirect = (
 ): string => {
   const [nameKey, descriptionKey] = toastKeyMap[toastType];
 
-  let redirectPath = `${path}?${nameKey}=${encodeURIComponent(toastName)}`;
+  const separator = path.includes('?') ? '&' : '?';
+  let redirectPath = `${path}${separator}${nameKey}=${encodeURIComponent(toastName)}`;
 
   if (toastDescription) {
     redirectPath += `&${descriptionKey}=${encodeURIComponent(toastDescription)}`;

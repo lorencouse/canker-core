@@ -63,9 +63,8 @@ export default function AboutPage() {
             triggers too.
           </p>
           <p>
-            Insights lines up what came before each sore, such as coffee before
-            two of your last three. That is a pattern, not proof, and it is
-            worded that way in the app.
+            Insights compares the three days before new sores with other
+            three-day periods. A difference doesn’t establish a cause.
           </p>
         </section>
 
@@ -95,7 +94,10 @@ export default function AboutPage() {
           <h2>Your data</h2>
           <p>
             Sores are tied to your account and are not shared with anyone. See{' '}
-            <Link href="/privacy" className="text-primary hover:underline">
+            <Link
+              href="/privacy"
+              className="text-primary underline underline-offset-4"
+            >
               the privacy page
             </Link>{' '}
             for what is stored and how to remove it.

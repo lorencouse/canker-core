@@ -43,8 +43,12 @@ export async function saveDayPatch(
 
   try {
     await transaction(async (client) => {
-      // `for update` locks nothing when the row is missing, so two first saves can
-      // race; `on conflict` below turns the loser into an update instead of an error.
+      // FOR UPDATE cannot lock an absent day. Serialize the first read too,
+      // so a racing patch merges with the winner instead of writing defaults.
+      await client.query(
+        'select pg_advisory_xact_lock(hashtext($1), hashtext($2))',
+        [userId, day]
+      );
       const { rows } = await client.query<DayLog>(
         `select ${DAY_LOG_COLUMNS}
            from day_logs where user_id = $1 and day = $2 for update`,

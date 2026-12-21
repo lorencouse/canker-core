@@ -51,6 +51,7 @@ const readingSchema = (now: Date) =>
 const soreSchema = (now: Date) =>
   z.object({
     id,
+    revision: z.string().regex(/^\d+$/).nullable().optional(),
     view: z.enum(MOUTH_VIEWS),
     x: percent,
     y: percent,

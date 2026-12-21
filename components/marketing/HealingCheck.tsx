@@ -1,100 +1,101 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
-
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import { ArrowRight } from 'lucide-react';
+import ExternalLink from '@/components/ui/Footer/ExternalLink';
+import { HEALTH_SOURCES } from '@/utils/health-sources';
+import Kanko from '@/components/kanko/Kanko';
 import { Slider } from '@/components/ui/slider';
+import { measurementChange } from './measurement-change';
 
-/**
- * Two measurements in, a verdict out.
- *
- * The article's claim is that one look tells you nothing and a comparison
- * tells you everything, so the page should let someone actually do the
- * comparison rather than describe it. It is deliberately not a form that
- * stores anything — the point it is making is that the second number is the
- * useful one, and that landing is what earns the account.
- *
- * The 1mm dead band is not decoration: eyeballing a sore against a ruler is
- * good to about a millimetre, so calling a 1mm change "shrinking" would be
- * reading noise as progress.
- */
 export default function HealingCheck() {
   const [before, setBefore] = useState(6);
-  const [after, setAfter] = useState(4);
-
-  const change = after - before;
-  const verdict =
-    change <= -1
-      ? {
-          title: 'Narrowing — that is healing',
-          body: `Down ${Math.abs(change)}mm. A sore that is measurably smaller two days later is closing, whatever it still feels like.`
-        }
-      : change >= 1
-        ? {
-            title: 'Wider than it was',
-            body: 'Growing is normal in the first three days and not after that. If this is past day four, it is worth a dentist rather than another week of waiting.'
-          }
-        : {
-            title: 'No real change yet',
-            body: 'Within the margin of eyeballing a ruler, so this is a standstill rather than progress. Normal mid-course; measure again in two days before reading anything into it.'
-          };
-
+  const [after, setAfter] = useState(5);
+  const change = measurementChange(before, after);
+  const measurements = [
+    { label: 'Two days ago', value: before, set: setBefore },
+    { label: 'Today', value: after, set: setAfter }
+  ];
   return (
-    <figure className="my-10 rounded-worksheet border border-border bg-card p-5 sm:p-6">
-      <figcaption className="text-subhead">Compare two measurements</figcaption>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Widest point, in millimetres, two days apart.
+    <figure className="not-prose my-10 scroll-mt-16 rounded-worksheet bg-background py-5 text-base text-foreground sm:px-6">
+      <figcaption className="text-title">Compare sizes</figcaption>
+      <p className="mt-2 text-muted-foreground">
+        Estimate the widest part each time.
       </p>
-
-      <div className="mt-6 space-y-6">
-        <div>
-          <div className="flex items-baseline justify-between">
-            <Label htmlFor="check-before">Two days ago</Label>
-            <span className="tabular text-sm font-semibold">{before}mm</span>
+      <div aria-hidden className="my-6 flex items-center justify-around">
+        {measurements.map(({ value, label }, i) => (
+          <div
+            key={label}
+            className="relative grid w-1/2 justify-items-center gap-1 font-extrabold"
+          >
+            {i === 1 && (
+              <ArrowRight
+                size={20}
+                className="absolute left-0 top-1/2 -translate-x-1/2 text-muted-foreground"
+              />
+            )}
+            <div className="grid min-h-16 place-items-center">
+              <div
+                className="rounded-full bg-primary/40"
+                style={{ width: value * 5, height: value * 5 }}
+              />
+            </div>
+            <span className="tabular">{value} mm</span>
           </div>
-          <Slider
-            id="check-before"
-            className="mt-3"
-            value={[before]}
-            onValueChange={([v]) => setBefore(v)}
-            min={1}
-            max={20}
-            step={1}
-            aria-label="Width two days ago, in millimetres"
-          />
-        </div>
-
-        <div>
-          <div className="flex items-baseline justify-between">
-            <Label htmlFor="check-after">Today</Label>
-            <span className="tabular text-sm font-semibold">{after}mm</span>
-          </div>
-          <Slider
-            id="check-after"
-            className="mt-3"
-            value={[after]}
-            onValueChange={([v]) => setAfter(v)}
-            min={1}
-            max={20}
-            step={1}
-            aria-label="Width today, in millimetres"
-          />
-        </div>
+        ))}
       </div>
-
+      <div className="space-y-4 rounded-worksheet bg-card p-4">
+        {measurements.map(({ value, label, set }) => (
+          <div key={label}>
+            <div className="mb-2 flex justify-between font-semibold">
+              {label}
+              <strong className="tabular text-primary">{value} mm</strong>
+            </div>
+            <Slider
+              value={[value]}
+              min={1}
+              max={20}
+              step={1}
+              aria-label={label + ', width in millimetres'}
+              aria-valuetext={value + ' millimetres'}
+              onValueChange={([v]) => set(v)}
+            />
+          </div>
+        ))}
+      </div>
       <div
-        className="mt-6 border-t border-border pt-5"
+        className="my-5 flex items-center gap-3"
         aria-live="polite"
-        aria-atomic="true"
+        aria-atomic
       >
-        <p className="font-semibold text-foreground">{verdict.title}</p>
-        <p className="mt-1 text-muted-foreground">{verdict.body}</p>
-        <Button asChild size="sm" variant="outline" className="mt-4">
-          <Link href="/signin/signup">Keep the numbers instead</Link>
-        </Button>
+        <Kanko
+          mood="reading"
+          size={80}
+          transparent
+          className="w-1/4 max-w-20"
+        />
+        <div>
+          <strong className="text-subhead">
+            {change === 'similar'
+              ? 'About the same'
+              : Math.abs(after - before) + ' mm ' + change}
+          </strong>
+          <p className="mt-1 text-muted-foreground">
+            {change === 'similar'
+              ? 'This tool groups estimates within 1 mm of each other.'
+              : 'Compare estimates taken at the same angle and in the same light.'}
+          </p>
+        </div>
       </div>
+      <p className="text-muted-foreground">
+        These are width estimates.{' '}
+        <ExternalLink
+          href={HEALTH_SOURCES.nhs.url}
+          className="text-primary underline underline-offset-4"
+        >
+          When to get help (NHS)
+        </ExternalLink>
+      </p>
     </figure>
   );
 }

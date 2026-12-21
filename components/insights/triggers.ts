@@ -47,7 +47,3 @@ const META: Record<Trigger, { icon: LucideIcon; phrase: string }> = {
 /** A legacy value no longer on the list keeps its own words. */
 export const triggerMeta = (trigger: string): { icon: LucideIcon; phrase: string } =>
   META[trigger as Trigger] ?? { icon: CircleHelp, phrase: trigger };
-
-/** The finding as one sentence. */
-export const findingSentence = (trigger: string, count: number, of: number) =>
-  `${triggerMeta(trigger).phrase} came before ${count} of ${of} sores`;

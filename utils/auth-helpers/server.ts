@@ -7,7 +7,11 @@ import { auth } from '@/lib/auth';
 import { revokeAppleGrants } from '@/lib/apple';
 import { query } from '@/lib/db/pool';
 import { getURL, getErrorRedirect, getStatusRedirect } from '@/utils/helpers';
-import { DEFAULT_AFTER_SIGN_IN, safeNext } from '@/utils/auth-helpers/settings';
+import {
+  DEFAULT_AFTER_SIGN_IN,
+  safeNext,
+  withReturnPath
+} from '@/utils/auth-helpers/settings';
 
 /**
  * Server-side auth actions.
@@ -29,7 +33,8 @@ function isValidEmail(email: string) {
 
 /** Pull a human-readable message off whatever Better Auth threw. */
 function messageOf(err: unknown, fallback: string): string {
-  if (err instanceof APIError) return err.body?.message ?? err.message ?? fallback;
+  if (err instanceof APIError)
+    return err.body?.message ?? err.message ?? fallback;
   if (err instanceof Error) return err.message;
   return fallback;
 }
@@ -61,7 +66,7 @@ export async function signInWithEmail(formData: FormData): Promise<string> {
 
   if (!isValidEmail(email)) {
     return getErrorRedirect(
-      '/signin/email_signin',
+      withReturnPath('/signin/email_signin', formData.get('next')),
       'Invalid email address.',
       'Please try again.'
     );
@@ -74,7 +79,7 @@ export async function signInWithEmail(formData: FormData): Promise<string> {
     });
   } catch (err) {
     return getErrorRedirect(
-      '/signin/email_signin',
+      withReturnPath('/signin/email_signin', formData.get('next')),
       'You could not be signed in.',
       messageOf(err, 'Please try again.')
     );
@@ -89,7 +94,9 @@ export async function signInWithEmail(formData: FormData): Promise<string> {
   );
 }
 
-export async function requestPasswordUpdate(formData: FormData): Promise<string> {
+export async function requestPasswordUpdate(
+  formData: FormData
+): Promise<string> {
   const email = String(formData.get('email')).trim();
 
   if (!isValidEmail(email)) {
@@ -135,12 +142,14 @@ export async function signInWithPassword(formData: FormData): Promise<string> {
     return getErrorRedirect(
       '/signin/password_signin',
       'Sign in failed.',
-      messageOf(err, 'You could not be signed in.')
+      messageOf(err, 'You could not be signed in.'),
+      false,
+      'next=' + encodeURIComponent(safeNext(formData.get('next')))
     );
   }
 
   cookieStore.set('preferredSignInView', 'password_signin', { path: '/' });
-  return getStatusRedirect(safeNext(formData.get('next')), 'Success!', 'You are now signed in.');
+  return safeNext(formData.get('next'));
 }
 
 export async function signUp(formData: FormData): Promise<string> {
@@ -148,7 +157,11 @@ export async function signUp(formData: FormData): Promise<string> {
   const password = String(formData.get('password')).trim();
 
   if (!isValidEmail(email)) {
-    return getErrorRedirect('/signin/signup', 'Invalid email address.', 'Please try again.');
+    return getErrorRedirect(
+      withReturnPath('/signin/signup', formData.get('next')),
+      'Invalid email address.',
+      'Please try again.'
+    );
   }
 
   try {
@@ -166,10 +179,14 @@ export async function signUp(formData: FormData): Promise<string> {
     const friendly = /exist|already/i.test(message)
       ? 'There is already an account associated with this email address. Try resetting your password.'
       : message;
-    return getErrorRedirect('/signin/signup', 'Sign up failed.', friendly);
+    return getErrorRedirect(
+      withReturnPath('/signin/signup', formData.get('next')),
+      'Sign up failed.',
+      friendly
+    );
   }
 
-  return getStatusRedirect(DEFAULT_AFTER_SIGN_IN, 'Success!', 'You are now signed in.');
+  return safeNext(formData.get('next'));
 }
 
 /**
@@ -199,7 +216,9 @@ export async function updatePassword(formData: FormData): Promise<string> {
         headers: await nextHeaders()
       });
     } else {
-      const currentPassword = String(formData.get('currentPassword') ?? '').trim();
+      const currentPassword = String(
+        formData.get('currentPassword') ?? ''
+      ).trim();
       if (!currentPassword) {
         return getErrorRedirect(
           '/signin/forgot_password',
@@ -220,7 +239,11 @@ export async function updatePassword(formData: FormData): Promise<string> {
     );
   }
 
-  return getStatusRedirect(DEFAULT_AFTER_SIGN_IN, 'Success!', 'Your password has been updated.');
+  return getStatusRedirect(
+    DEFAULT_AFTER_SIGN_IN,
+    'Success!',
+    'Your password has been updated.'
+  );
 }
 
 export async function updateEmail(formData: FormData): Promise<string> {
@@ -270,7 +293,11 @@ export async function updateName(formData: FormData): Promise<string> {
     );
   }
 
-  return getStatusRedirect('/profile', 'Success!', 'Your name has been updated.');
+  return getStatusRedirect(
+    '/profile',
+    'Success!',
+    'Your name has been updated.'
+  );
 }
 
 /**
@@ -283,7 +310,10 @@ export async function updateName(formData: FormData): Promise<string> {
  * is cleared afterwards so the browser does not keep presenting a token
  * that no longer matches anything.
  */
-export async function deleteAccount(): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function deleteAccount(): Promise<
+  | { ok: true; ownerId: string; readingIds: string[] }
+  | { ok: false; error: string }
+> {
   const session = await auth.api.getSession({ headers: await nextHeaders() });
   if (!session?.user) return { ok: false, error: 'You are not signed in.' };
 
@@ -291,10 +321,22 @@ export async function deleteAccount(): Promise<{ ok: true } | { ok: false; error
   // (App Review 5.1.1(v)). Best effort: the deletion goes ahead regardless.
   await revokeAppleGrants(session.user.id);
 
+  // Legacy local photos use bare reading ids. Only the account's own rows
+  // in the deletion statement's snapshot can establish ownership.
+  let readingIds: string[];
   try {
-    await query('delete from "user" where id = $1', [session.user.id]);
+    const rows = await query<{ ids: string[] }>(
+      `delete from "user" where id = $1 returning array(
+        select r.id from readings r join sores s on s.id=r.sore_id where s.user_id=$1
+      ) as ids`,
+      [session.user.id]
+    );
+    readingIds = rows[0]?.ids ?? [];
   } catch (err) {
-    return { ok: false, error: messageOf(err, 'Your account could not be deleted. Try again.') };
+    return {
+      ok: false,
+      error: messageOf(err, 'Your account could not be deleted. Try again.')
+    };
   }
 
   try {
@@ -303,5 +345,5 @@ export async function deleteAccount(): Promise<{ ok: true } | { ok: false; error
     // The row is already gone; a stale cookie fails validation on its own.
   }
 
-  return { ok: true };
+  return { ok: true, ownerId: session.user.id, readingIds };
 }

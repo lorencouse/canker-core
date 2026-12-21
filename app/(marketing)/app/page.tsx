@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Bell, Camera, LogIn, Moon, type LucideIcon } from 'lucide-react';
 
 import Kanko from '@/components/kanko/Kanko';
+import AppGallery from '@/components/marketing/AppGallery';
 import StoreBadges from '@/components/marketing/StoreBadges';
 import { APP_STORE_URL } from '@/utils/app-stores';
 import { pageMetadata } from '@/utils/page-metadata';
@@ -46,29 +47,6 @@ const NATIVE: { icon: LucideIcon; title: string; body: string }[] = [
   }
 ];
 
-/**
- * The Play listing's own screenshots, captions and all: they are the real
- * Android app, so the page shows exactly what the store does.
- */
-const SCREENS = [
-  {
-    src: '/images/app/2-checkin.webp',
-    alt: 'Log it in seconds: the check-in, setting a left-cheek sore to 2 mm and pain 3 of 10'
-  },
-  {
-    src: '/images/app/3-map.webp',
-    alt: 'Mark where it hurts: the mouth map on the cheeks view, one open sore'
-  },
-  {
-    src: '/images/app/4-sore.webp',
-    alt: 'Watch it shrink: a sore on day 5, its width by day falling from 3.5 to 2 mm'
-  },
-  {
-    src: '/images/app/5-insights.webp',
-    alt: 'See your patterns: Insights with days to heal, worst pain and size over time'
-  }
-];
-
 export default function AppPage() {
   return (
     <>
@@ -102,7 +80,7 @@ export default function AppPage() {
           </p>
         </div>
 
-        <figure className="mx-auto w-full max-w-[18rem] lg:max-w-none">
+        <figure className="mx-auto hidden w-full max-w-[18rem] lg:block lg:max-w-none">
           <Image
             src="/images/app/1-today.webp"
             alt="Know if it’s healing: the Today screen, with a 2-day streak, one open sore on the left cheek and this week’s check-ins"
@@ -138,30 +116,7 @@ export default function AppPage() {
         </ul>
       </section>
 
-      <section className="container py-8 sm:py-12">
-        <h2 className="text-title">Inside the app</h2>
-        {/* On a phone a 2x2 grid shrank each screen past reading, so it
-            becomes a strip that swipes, each screen at about two thirds of
-            the width; from sm up the grid has room again. */}
-        <ul className="-mx-5 mt-8 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
-          {SCREENS.map(({ src, alt }) => (
-            <li
-              key={src}
-              className="min-w-0 shrink-0 basis-[68%] snap-start sm:basis-auto"
-            >
-              <Image
-                src={src}
-                alt={alt}
-                width={720}
-                height={1280}
-                sizes="(min-width: 1024px) 18rem, (min-width: 640px) 50vw, 68vw"
-                className="h-auto w-full rounded-worksheet border border-border"
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
-
+      <AppGallery />
       <section className="container py-8">
         <div className="flex flex-col items-start justify-between gap-6 rounded-worksheet border border-border bg-card p-6 sm:flex-row sm:items-center sm:p-8">
           <div className="min-w-0">
@@ -169,7 +124,10 @@ export default function AppPage() {
             <p className="prose-measure mt-2 text-muted-foreground">
               Your sores are readable only by your own account, in the app and
               on the website. No ads, nothing sold.{' '}
-              <Link href="/privacy" className="text-primary hover:underline">
+              <Link
+                href="/privacy"
+                className="text-primary underline underline-offset-4"
+              >
                 What is stored
               </Link>
               .

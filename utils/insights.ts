@@ -2,7 +2,8 @@ import type { DayLog, Sore } from '@/types';
 import { effectiveTriggers } from '@/utils/day-log';
 import { isAnswered } from '@/utils/momentum';
 import { dayNumberOf } from '@/utils/readings';
-import { addDays, dayKey } from '@/utils/days';
+import { comparePeriods, MIN_SORES, WINDOW_DAYS } from './trigger-rule';
+import { addDays, dayKey, shiftDay } from '@/utils/days';
 
 /**
  * Summary arithmetic for the History screen.
@@ -35,12 +36,18 @@ export function worstPainSince(sores: Sore[], since: Date): number | null {
   let worst: number | null = null;
   for (const s of sores)
     for (const r of s.readings)
-      if (new Date(r.recorded_at) >= since && (worst === null || r.pain > worst)) worst = r.pain;
+      if (
+        new Date(r.recorded_at) >= since &&
+        (worst === null || r.pain > worst)
+      )
+        worst = r.pain;
   return worst;
 }
 
 /** The zone that has had the most sores, with its count. */
-export function mostCommonZone(sores: Sore[]): { zone: string; count: number } | null {
+export function mostCommonZone(
+  sores: Sore[]
+): { zone: string; count: number } | null {
   const counts = new Map<string, number>();
   for (const s of sores) counts.set(s.zone, (counts.get(s.zone) ?? 0) + 1);
   let best: { zone: string; count: number } | null = null;
@@ -57,24 +64,26 @@ export const soresStartedSince = (sores: Sore[], since: Date) =>
 export type Tally = { label: string; count: number };
 
 /**
- * How often each trigger was logged in the `window` days leading up to (and
- * including) the day a sore was first marked. A trigger that keeps showing
- * up in that window is the one to look at.
+ * Within-day ordering is unknown. Count each local start date once,
+ * using only completed calendar days before it.
  */
 export function triggersBeforeSores(
   sores: Sore[],
   logs: DayLog[],
-  window = 3
+  window = WINDOW_DAYS
 ): { tally: Tally[]; soresWithLogs: number } {
   const byDay = new Map(logs.map((l) => [l.day, l]));
   const counts = new Map<string, number>();
   let soresWithLogs = 0;
 
+  const starts = new Set<string>();
   for (const s of sores) {
     const start = new Date(s.created_at);
+    if (starts.has(dayKey(start))) continue;
+    starts.add(dayKey(start));
     const seen = new Set<string>();
     let any = false;
-    for (let i = 0; i < window; i++) {
+    for (let i = 1; i <= window; i++) {
       const log = byDay.get(dayKey(addDays(start, -i)));
       if (!log) continue;
       const triggers = effectiveTriggers(log);
@@ -94,7 +103,8 @@ export function triggersBeforeSores(
 /** Days each treatment was logged, over all logs. */
 export const treatmentDays = (logs: DayLog[]): Tally[] => {
   const counts = new Map<string, number>();
-  for (const l of logs) for (const t of l.treatments) counts.set(t, (counts.get(t) ?? 0) + 1);
+  for (const l of logs)
+    for (const t of l.treatments) counts.set(t, (counts.get(t) ?? 0) + 1);
   return sortTally(counts);
 };
 
@@ -103,27 +113,75 @@ const sortTally = (counts: Map<string, number>): Tally[] =>
     (a, b) => b.count - a.count || a.label.localeCompare(b.label)
   );
 
-/** A trigger has to precede at least this many sores before it is a pattern. */
-export const PATTERN_MIN_SORES = 2;
-
 export type Finding =
-  | { kind: 'pattern'; trigger: string; count: number; of: number }
-  | { kind: 'none'; reason: 'no-logs' | 'no-repeat' };
+  | {
+      kind: 'pattern';
+      trigger: string;
+      count: number;
+      of: number;
+      comparison: { count: number; of: number };
+    }
+  | { kind: 'none'; reason: 'no-logs' | 'too-few' | 'no-repeat' };
 
-/**
- * The one finding Insights leads with: the trigger logged before the most
- * sores, if it is a repeat (two sores at least) and came before half of the
- * sores that have logs. One sore is a coincidence, and "1 of 6" is noise
- * dressed as a headline. A tie goes to the trigger `triggersBeforeSores`
- * sorts first, so the card does not flip between visits.
- */
-export function strongestPattern(sores: Sore[], logs: DayLog[], window = 3): Finding {
-  const { tally, soresWithLogs } = triggersBeforeSores(sores, logs, window);
-  if (soresWithLogs === 0) return { kind: 'none', reason: 'no-logs' };
-  const top = tally[0];
-  if (!top || top.count < PATTERN_MIN_SORES || top.count * 2 < soresWithLogs)
-    return { kind: 'none', reason: 'no-repeat' };
-  return { kind: 'pattern', trigger: top.label, count: top.count, of: soresWithLogs };
+/** Compare like periods. No day can supply evidence for both groups or twice
+ * within a group. Partial logs still appear in the descriptive tally. */
+export function strongestPattern(
+  sores: Sore[],
+  logs: DayLog[],
+  since: Date | null = null
+): Finding {
+  const from = since && dayKey(since);
+  const days = new Map(
+    logs
+      .filter((l) => isAnswered(l) && (!from || l.day >= from))
+      .map((l) => [l.day, effectiveTriggers(l)])
+  );
+  const starts = [
+    ...new Set(sores.map((s) => dayKey(new Date(s.created_at))))
+  ].sort();
+  const excluded = new Set(starts);
+  const used = new Set<string>();
+  const before: Set<string>[] = [];
+  const other: Set<string>[] = [];
+  const period = (end: string) =>
+    Array.from({ length: WINDOW_DAYS }, (_, i) => shiftDay(end, -i));
+  const collect = (dates: string[], target: Set<string>[]) => {
+    if (dates.some((d) => !days.has(d) || used.has(d))) return;
+    dates.forEach((d) => used.add(d));
+    target.push(new Set(dates.flatMap((d) => days.get(d)!)));
+  };
+  for (const start of starts) {
+    const dates = period(shiftDay(start, -1));
+    dates.forEach((d) => excluded.add(d));
+    collect(dates, before);
+  }
+  if (!triggersBeforeSores(sores, logs).soresWithLogs)
+    return { kind: 'none', reason: 'no-logs' };
+  for (const end of [...days.keys()].sort()) {
+    const dates = period(end);
+    if (!dates.some((d) => excluded.has(d))) collect(dates, other);
+  }
+  if (before.length < MIN_SORES || other.length < MIN_SORES)
+    return { kind: 'none', reason: 'too-few' };
+
+  const hits = (sets: Set<string>[], trigger: string) =>
+    sets.filter((s) => s.has(trigger)).length;
+  let best: Finding = { kind: 'none', reason: 'no-repeat' };
+  let gap = 0;
+  for (const trigger of [...new Set(before.flatMap((s) => [...s]))].sort()) {
+    const count = hits(before, trigger);
+    const comparison = { count: hits(other, trigger), of: other.length };
+    const { observed, expected, verdict } = comparePeriods(
+      before.length,
+      count,
+      comparison.count / comparison.of
+    );
+    if (verdict === 'above' && observed - expected > gap) {
+      gap = observed - expected;
+      best = { kind: 'pattern', trigger, count, of: before.length, comparison };
+    }
+  }
+  return best;
 }
 
 /**
@@ -164,7 +222,9 @@ export const soresActiveSince = (sores: Sore[], since: Date) =>
 
 /** Median days to heal over sores that healed on or after `since`. */
 export const medianDaysToHealSince = (sores: Sore[], since: Date) =>
-  medianDaysToHeal(sores.filter((s) => s.healed_at && new Date(s.healed_at) >= since));
+  medianDaysToHeal(
+    sores.filter((s) => s.healed_at && new Date(s.healed_at) >= since)
+  );
 
 export type SoreDay = {
   /** Local YYYY-MM-DD. */

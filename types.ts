@@ -28,6 +28,8 @@ export interface Reading {
 }
 
 export interface Sore {
+  /** Postgres row version. Only a new, unsaved marker uses null. */
+  revision?: string | null;
   id: string;
   user_id: string;
   /** Which flat view of the mouth the sore was plotted on. */

@@ -5,24 +5,22 @@
  * against an existing mailbox, so there is no third-party email service to pay
  * for. Host/port default to iCloud's SMTP endpoint, matching maleq.
  *
- * When SMTP credentials are absent the mailer degrades to logging the message
+ * Only in development, when SMTP credentials are absent the mailer degrades to logging the message
  * instead of throwing, so local dev works without a mailbox configured. The
  * magic-link / reset URLs are printed to the server console in that case.
  */
+import { assertMailReady, mailConfigured } from './config';
 import nodemailer, { type Transporter } from 'nodemailer';
 
 const SMTP_HOST = process.env.SMTP_HOST || 'smtp.mail.me.com';
 const SMTP_PORT = Number(process.env.SMTP_PORT || 587);
 const SMTP_USERNAME = process.env.SMTP_USERNAME;
 const SMTP_PASSWORD = process.env.SMTP_PASSWORD;
-const EMAIL_FROM = process.env.EMAIL_FROM || 'Canker Core <no-reply@cankercore.com>';
+const EMAIL_FROM =
+  process.env.EMAIL_FROM || 'Canker Core <no-reply@cankercore.com>';
 const EMAIL_TIMEOUT_MS = Number(process.env.EMAIL_TIMEOUT_MS || 10_000);
 
 let transporter: Transporter | null = null;
-
-function isConfigured(): boolean {
-  return Boolean(SMTP_USERNAME && SMTP_PASSWORD);
-}
 
 function getTransporter(): Transporter {
   if (!transporter) {
@@ -43,25 +41,43 @@ export interface SendEmailInput {
   html?: string;
 }
 
-export async function sendEmail({ to, subject, text, html }: SendEmailInput): Promise<void> {
-  if (!isConfigured()) {
+export async function sendEmail({
+  to,
+  subject,
+  text,
+  html
+}: SendEmailInput): Promise<void> {
+  if (!mailConfigured() && process.env.NODE_ENV === 'development') {
     console.warn(
       `[email] SMTP not configured — email not sent.\n  to: ${to}\n  subject: ${subject}\n  body:\n${text}`
     );
     return;
   }
 
+  assertMailReady();
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     await Promise.race([
-      getTransporter().sendMail({ from: EMAIL_FROM, to, subject, text, html: html ?? text }),
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('SMTP send timed out')), EMAIL_TIMEOUT_MS)
-      )
+      getTransporter().sendMail({
+        from: EMAIL_FROM,
+        to,
+        subject,
+        text,
+        html: html ?? text
+      }),
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error('SMTP send timed out')),
+          EMAIL_TIMEOUT_MS
+        );
+      })
     ]);
-  } catch (err) {
+  } catch {
     // Auth flows must not 500 because the mail hop failed; the caller still gets
     // a success response and the user can retry the request.
-    console.error(`[email] failed to send "${subject}" to ${to}`, err);
+    console.error('[email] Delivery failed.');
+  } finally {
+    clearTimeout(timer);
   }
 }
 

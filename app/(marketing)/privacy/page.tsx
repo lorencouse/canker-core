@@ -43,8 +43,9 @@ export default function PrivacyPage() {
           Photos of a sore, which you can take in the iPhone and Android apps,
           are the exception: they are saved only on your phone, inside the app,
           and are never uploaded. They are not on the server, so they are not in
-          the CSV download, and deleting a sore or your account in the app
-          deletes them from that phone.
+          either CSV file. Deleting a sore or your account in the app requests
+          removal of its photos on that device. Clear local app data on other
+          devices separately.
         </p>
       </section>
 
@@ -113,8 +114,10 @@ export default function PrivacyPage() {
           You can delete individual sores from the mouth map at any time. To
           delete your whole account and every reading attached to it, open
           Settings and choose Delete account, the last row. It is removed
-          immediately. Export data, on the same screen, downloads everything
-          first as a CSV file.
+          immediately. To keep your journal, open Export history first and save
+          both CSV files. Readings includes sore locations, sizes, pain and
+          notes. Daily logs includes check-ins, triggers, treatments, sleep,
+          stress and daily notes.
         </p>
       </section>
 
@@ -124,7 +127,7 @@ export default function PrivacyPage() {
           Questions about any of this go to{' '}
           <a
             href="mailto:hello@cankercore.com"
-            className="text-primary hover:underline"
+            className="text-primary underline underline-offset-4"
           >
             hello@cankercore.com
           </a>

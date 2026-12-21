@@ -19,6 +19,7 @@ import { tap } from '@/utils/native';
 export default function InfoButton({
   title,
   label,
+  trigger,
   children,
   className
 }: {
@@ -26,6 +27,7 @@ export default function InfoButton({
   title: string;
   /** The button's accessible name, e.g. "About the mouth map". */
   label?: string;
+  trigger?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -40,13 +42,13 @@ export default function InfoButton({
           className
         )}
       >
-        <Info aria-hidden="true" className="size-5" />
+        {trigger ?? <Info aria-hidden="true" className="size-5" />}
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-foreground/30 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
           className={cn(
-            'fixed inset-x-0 bottom-0 z-50 rounded-t-worksheet bg-card px-5 pt-3 text-card-foreground shadow-lg',
+            'fixed inset-x-0 bottom-0 z-50 max-h-[calc(100dvh-var(--safe-top))] overflow-y-auto rounded-t-worksheet bg-card px-5 pt-3 text-card-foreground shadow-lg',
             'pb-[calc(var(--safe-bottom)+1.5rem)] pl-[calc(var(--safe-left)+1.25rem)] pr-[calc(var(--safe-right)+1.25rem)]',
             'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
             // A wider window: a small card in the middle, not a sheet.

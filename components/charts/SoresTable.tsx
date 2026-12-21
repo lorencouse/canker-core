@@ -100,6 +100,8 @@ const SoresTable = ({ sores }: { sores: Sore[] }) => {
       <ul className="-my-3 divide-y divide-border sm:hidden">
         {sores.map((sore) => {
           const last = latestReading(sore);
+          const widths = sore.readings.slice(-4).map((r) => r.size);
+          const max = Math.max(1, ...widths);
           const expanded = openId === sore.id;
           return (
             <li key={sore.id}>
@@ -110,11 +112,11 @@ const SoresTable = ({ sores }: { sores: Sore[] }) => {
                 onClick={() => toggle(sore.id)}
               >
                 <div className="flex items-center gap-3">
-                  <SoreThumb sore={sore} size={36} />
+                  <SoreThumb sore={sore} size={44} />
                   {/* The name has the row; its figures wrap under it, so
                       a long name is never cut short on a narrow phone. */}
                   <div className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">
+                    <span className="block truncate font-extrabold">
                       {sore.zone}
                     </span>
                     <span className="tabular flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
@@ -124,15 +126,27 @@ const SoresTable = ({ sores }: { sores: Sore[] }) => {
                         )}
                         {sore.healed_at
                           ? `Healed ${dateOf(sore.healed_at)}`
-                          : `Open, day ${dayNumberOf(sore)}`}
+                          : `Day ${dayNumberOf(sore)}`}
                       </span>
                       <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-foreground">
                         {last ? `${last.size} mm` : '—'}
-                        {last && <PainDot pain={last.pain} />}
-                        {last ? `${last.pain}/10` : ''}
+                        {last && (
+                          <span className="sr-only">
+                            Pain {last.pain} of 10
+                          </span>
+                        )}
                       </span>
                     </span>
                   </div>
+                  <span aria-hidden className="flex h-6 items-end gap-1">
+                    {widths.map((width, i) => (
+                      <span
+                        key={i}
+                        className="w-1.5 rounded-full bg-primary/60 last:bg-primary"
+                        style={{ height: Math.max(4, (width / max) * 24) }}
+                      />
+                    ))}
+                  </span>
                   <ChevronDown
                     aria-hidden="true"
                     className={cn(
@@ -141,10 +155,10 @@ const SoresTable = ({ sores }: { sores: Sore[] }) => {
                     )}
                   />
                 </div>
-                <CourseStrip sore={sore} className="mt-2.5" />
               </button>
               {expanded && (
                 <div className="pb-3">
+                  <CourseStrip sore={sore} className="mb-3" />
                   <SoreDetail sore={sore} />
                 </div>
               )}
@@ -214,7 +228,7 @@ const SoresTable = ({ sores }: { sores: Sore[] }) => {
                           Healed {dateOf(sore.healed_at)}
                         </span>
                       ) : (
-                        `Open, day ${dayNumberOf(sore)}`
+                        `Day ${dayNumberOf(sore)}`
                       )}
                     </TableCell>
                     <TableCell>

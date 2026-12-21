@@ -169,7 +169,7 @@ export default async function SignIn({
             />
           )}
           {viewProp === 'signup' && (
-            <SignUp allowEmail={allowEmail} />
+            <SignUp allowEmail={allowEmail} next={next} />
           )}
 
           {showOauth && (

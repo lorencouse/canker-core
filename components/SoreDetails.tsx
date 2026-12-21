@@ -96,7 +96,7 @@ function SorePhotos({ sore, now }: { sore: Sore; now: Date }) {
       sore.readings.map(async (r) => ({
         id: r.id,
         at: r.recorded_at,
-        src: await photoFor(r.id)
+        src: await photoFor(sore.user_id, r.id, Boolean(sore.revision))
       }))
     ).then((found) => {
       if (!live) return;
@@ -109,7 +109,7 @@ function SorePhotos({ sore, now }: { sore: Sore; now: Date }) {
     return () => {
       live = false;
     };
-  }, [sore.readings]);
+  }, [sore.readings, sore.user_id, sore.revision]);
 
   if (!supported || photos.length === 0) return null;
 

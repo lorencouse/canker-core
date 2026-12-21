@@ -30,10 +30,10 @@ import {
 } from '@/utils/auth-helpers/server';
 import { getRedirectMethod } from '@/utils/auth-helpers/settings';
 import { useMounted } from '@/utils/hooks/useMounted';
-import { notify, openExternal, shareTextFile } from '@/utils/native';
+import { notify, openExternal } from '@/utils/native';
 import { readReminder, remindersSupported } from '@/utils/reminders';
 import { writeReviewUrl } from '@/utils/review-prompt';
-import { deleteAllPhotos } from '@/utils/sore-photos';
+import { deleteAccountPhotos } from '@/utils/sore-photos';
 
 import { ButtonRow, Group, LinkRow, Tile } from './components/grouped-list';
 import { PasswordForm } from './password-form';
@@ -59,9 +59,7 @@ export function SettingsList({ user }: { user: User }) {
   const clientRouter = useRouter();
   const actions = useActionSheet();
   const [sheet, setSheet] = useState<'profile' | 'password' | null>(null);
-  const [busy, setBusy] = useState<'export' | 'delete' | 'signout' | null>(
-    null
-  );
+  const [busy, setBusy] = useState<'delete' | 'signout' | null>(null);
 
   const morning =
     mounted && remindersSupported() ? readReminder('morning') : null;
@@ -72,34 +70,6 @@ export function SettingsList({ user }: { user: User }) {
       : morning.enabled
         ? morning.time
         : 'Off';
-
-  const exportData = async () => {
-    setBusy('export');
-    try {
-      const res = await fetch('/api/export', { credentials: 'same-origin' });
-      if (!res.ok) throw new Error(String(res.status));
-      const text = await res.text();
-      const name =
-        /filename="([^"]+)"/.exec(
-          res.headers.get('content-disposition') ?? ''
-        )?.[1] ?? 'canker-core.csv';
-      // The share sheet in the app; a download everywhere else, and in an
-      // app built before the Share plugin was added.
-      if (await shareTextFile(name, text, 'Canker Core data')) return;
-      const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = name;
-      document.body.append(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch {
-      toast({ variant: 'destructive', title: 'Could not export. Try again.' });
-    } finally {
-      setBusy(null);
-    }
-  };
 
   const signOut = async () => {
     const pick = await actions.ask('Sign out?', [{ title: 'Sign out' }]);
@@ -123,8 +93,8 @@ export function SettingsList({ user }: { user: User }) {
   const remove = async () => {
     const pick = await actions.ask(
       'Delete your account?',
-      [{ title: 'Delete everything', style: 'destructive' }],
-      'Every sore and reading goes, for good.'
+      [{ title: 'Delete account', style: 'destructive' }],
+      'This permanently deletes your sores, readings and daily logs. Save both CSVs first in Export history. Photos on other devices remain there.'
     );
     if (pick !== 0) return;
     setBusy('delete');
@@ -136,7 +106,7 @@ export function SettingsList({ user }: { user: User }) {
       return;
     }
     // Sore photos live only on this device, out of the server's reach.
-    await deleteAllPhotos();
+    await deleteAccountPhotos(result.ownerId, result.readingIds);
     // The session is gone; a hard navigation drops every cached server
     // component that still believes someone is signed in.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
@@ -198,12 +168,11 @@ export function SettingsList({ user }: { user: User }) {
           chevron
           onClick={() => setSheet('password')}
         />
-        <ButtonRow
+        <LinkRow
+          href="/profile/export"
           lead={<Tile icon={Share} />}
-          label="Export data"
-          value={busy === 'export' ? 'Preparing…' : 'CSV'}
-          onClick={exportData}
-          disabled={busy !== null}
+          label="Export history"
+          value="CSV"
         />
       </Group>
 

@@ -23,7 +23,24 @@ import { Directory, Filesystem } from '@capacitor/filesystem';
 const FOLDER = 'sore-photos';
 const DIRECTORY = Directory.LibraryNoCloud;
 
-const pathFor = (readingId: string) => `${FOLDER}/${readingId}.jpg`;
+const folderFor = (owner: string) => {
+  if (!owner) throw new Error('Photo owner is missing');
+  // A case-sensitive account identifier must also work on case-insensitive storage.
+  const key = Array.from(new TextEncoder().encode(owner), (n) =>
+    n.toString(16).padStart(2, '0')
+  ).join('');
+  return `${FOLDER}/user-${key}`;
+};
+const safeId = (id: string) => /^[a-zA-Z0-9_-]{1,100}$/.test(id);
+const pathFor = (owner: string, id: string) => `${folderFor(owner)}/${id}.jpg`;
+const legacy = (id: string) => `${FOLDER}/${id}.jpg`;
+const missing = (error: unknown) =>
+  (error instanceof Error &&
+    /does not exist|not found|no such file/i.test(error.message)) ||
+  (typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === 'OS-PLUG-FILE-0008');
 
 /**
  * Both plugins present in the native app. The native check comes first
@@ -46,11 +63,12 @@ const isCancel = (error: unknown) =>
  * version so the webview does not show a cached copy of a replaced photo.
  */
 export async function takePhoto(
+  owner: string,
   readingId: string,
   /** Chosen by the caller's own action sheet; the plugin's prompt otherwise. */
   from: 'camera' | 'library' | 'prompt' = 'prompt'
 ): Promise<string | null> {
-  if (!photosSupported()) return null;
+  if (!photosSupported() || !owner || !safeId(readingId)) return null;
 
   let base64: string | undefined;
   try {
@@ -80,12 +98,12 @@ export async function takePhoto(
   // Creating the folder first means the write below resolves it again with
   // it present, so the very first photo is already covered.
   await Filesystem.mkdir({
-    path: FOLDER,
+    path: folderFor(owner),
     directory: DIRECTORY,
     recursive: true
   }).catch(() => undefined);
   const { uri } = await Filesystem.writeFile({
-    path: pathFor(readingId),
+    path: pathFor(owner, readingId),
     data: base64,
     directory: DIRECTORY,
     recursive: true
@@ -97,38 +115,80 @@ export async function takePhoto(
  * The reading's photo as a displayable uri, or null when it has none.
  * Versioned by the file's modified time, so a retake is not shown from cache.
  */
-export async function photoFor(readingId: string): Promise<string | null> {
-  if (!photosSupported()) return null;
-  try {
+export async function photoFor(
+  owner: string,
+  id: string,
+  persisted = true
+): Promise<string | null> {
+  if (!photosSupported() || !owner || !safeId(id)) return null;
+  const path = pathFor(owner, id);
+  const read = async () => {
     const { uri, mtime } = await Filesystem.stat({
-      path: pathFor(readingId),
+      path,
       directory: DIRECTORY
     });
     return `${Capacitor.convertFileSrc(uri)}?v=${mtime}`;
-  } catch {
-    return null;
+  };
+  try {
+    return await read();
+  } catch (error) {
+    if (!persisted || !missing(error)) return null;
+    try {
+      await Filesystem.stat({ path: legacy(id), directory: DIRECTORY });
+      await Filesystem.mkdir({
+        path: folderFor(owner),
+        directory: DIRECTORY,
+        recursive: true
+      }).catch(() => undefined);
+      await Filesystem.rename({
+        from: legacy(id),
+        to: path,
+        directory: DIRECTORY
+      });
+      return await read();
+    } catch {
+      return null;
+    }
   }
 }
 
-/** Deletes these readings' photos. Most readings have none, so a miss is fine. */
-export async function deletePhotosFor(readingIds: string[]): Promise<void> {
-  if (!photosSupported()) return;
-  await Promise.all(
-    readingIds.map((id) =>
-      Filesystem.deleteFile({
-        path: pathFor(id),
-        directory: DIRECTORY
-      }).catch(() => undefined)
-    )
-  );
+async function removeFile(path: string) {
+  try {
+    await Filesystem.deleteFile({ path, directory: DIRECTORY });
+  } catch (error) {
+    if (!missing(error)) console.error('Could not remove a local sore photo.');
+  }
 }
 
-/** Deletes every sore photo on this device, for a deleted account. */
-export async function deleteAllPhotos(): Promise<void> {
-  if (!photosSupported()) return;
-  await Filesystem.rmdir({
-    path: FOLDER,
-    directory: DIRECTORY,
-    recursive: true
-  }).catch(() => undefined);
+export async function deletePhotosFor(
+  owner: string,
+  ids: string[],
+  persisted = true
+) {
+  if (!photosSupported() || !owner) return;
+  for (const id of ids.filter(safeId)) {
+    await removeFile(pathFor(owner, id));
+    if (persisted) await removeFile(legacy(id));
+  }
+}
+
+/** Unknown legacy files may belong to a different person using this phone. */
+export async function deleteAccountPhotos(owner: string, readingIds: string[]) {
+  if (
+    !Capacitor.isNativePlatform() ||
+    !Capacitor.isPluginAvailable('Filesystem') ||
+    !owner
+  )
+    return;
+  try {
+    await Filesystem.rmdir({
+      path: folderFor(owner),
+      directory: DIRECTORY,
+      recursive: true
+    });
+  } catch (error) {
+    if (!missing(error))
+      console.error('Could not remove local account photos.');
+  }
+  for (const id of readingIds.filter(safeId)) await removeFile(legacy(id));
 }

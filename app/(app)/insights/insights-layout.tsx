@@ -6,7 +6,7 @@ import InsightsBody from '@/components/insights/InsightsBody';
 import Kanko from '@/components/kanko/Kanko';
 import LargeTitle from '@/components/shell/LargeTitle';
 import { Button } from '@/components/ui/button';
-import type { DayLog, Sore } from '@/types';
+import type { CheckIn, DayLog, Sore } from '@/types';
 
 /**
  * Insights: the finding first, then the figures, the chart, the triggers
@@ -15,13 +15,13 @@ import type { DayLog, Sore } from '@/types';
  */
 const InsightsLayout = ({
   sores,
-  dayLogs
+  dayLogs,
+  checks
 }: {
   sores: Sore[];
   dayLogs: DayLog[];
+  checks: CheckIn[];
 }) => {
-  const active = sores.filter((sore) => !sore.healed_at).length;
-
   return (
     <div className="fold-shell mx-auto max-w-6xl px-4 py-4 lg:px-6 lg:py-8">
       {sores.length === 0 ? (
@@ -33,8 +33,7 @@ const InsightsLayout = ({
               Your patterns show up here
             </h2>
             <p className="prose-measure mt-1 max-w-sm text-pretty text-muted-foreground">
-              Check in for a week and I’ll show what tends to come before a
-              sore, and how fast yours heal.
+              Log how your sores change and what happened before they started.
             </p>
             {/* What a finding looks like, so the promise is concrete. */}
             <div
@@ -44,9 +43,10 @@ const InsightsLayout = ({
               <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-extrabold text-accent-foreground">
                 Example
               </span>
-              <p className="mt-2 font-bold">Coffee came before 2 of 3 sores</p>
+              <p className="mt-2 font-bold">Coffee showed up more often</p>
               <p className="text-sm text-muted-foreground">
-                Pattern, not proof
+                Before 4 of 5 starts, compared with 2 of 10 other periods. This
+                doesn’t show cause.
               </p>
             </div>
             <div className="mt-6 grid w-full gap-3 sm:flex sm:w-auto sm:justify-center">
@@ -60,18 +60,7 @@ const InsightsLayout = ({
           </div>
         </>
       ) : (
-        <InsightsBody
-          sores={sores}
-          dayLogs={dayLogs}
-          // The body puts the range switch beside it.
-          title={
-            <LargeTitle
-              below={`${sores.length} sore${sores.length === 1 ? '' : 's'} · ${active} open`}
-            >
-              Insights
-            </LargeTitle>
-          }
-        />
+        <InsightsBody sores={sores} dayLogs={dayLogs} checks={checks} />
       )}
 
       <p className="mt-6 text-center text-xs text-muted-foreground">
