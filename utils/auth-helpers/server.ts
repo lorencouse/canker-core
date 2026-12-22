@@ -4,6 +4,7 @@ import { headers as nextHeaders, cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { APIError } from 'better-auth/api';
 import { auth } from '@/lib/auth';
+import { mailConfigured } from '@/lib/email/config';
 import { revokeAppleGrants } from '@/lib/apple';
 import { query } from '@/lib/db/pool';
 import { getURL, getErrorRedirect, getStatusRedirect } from '@/utils/helpers';
@@ -61,6 +62,12 @@ export async function SignOut(formData: FormData): Promise<string> {
 
 /** Magic-link sign in. Replaces supabase.auth.signInWithOtp. */
 export async function signInWithEmail(formData: FormData): Promise<string> {
+  if (!mailConfigured())
+    return getErrorRedirect(
+      withReturnPath('/signin/password_signin', formData.get('next')),
+      'Email links are unavailable.',
+      'Sign in with your password instead.'
+    );
   const cookieStore = await cookies();
   const email = String(formData.get('email')).trim();
 
@@ -97,6 +104,12 @@ export async function signInWithEmail(formData: FormData): Promise<string> {
 export async function requestPasswordUpdate(
   formData: FormData
 ): Promise<string> {
+  if (!mailConfigured())
+    return getErrorRedirect(
+      '/signin/forgot_password',
+      'Password reset emails are unavailable.',
+      'Contact support if you need help signing in.'
+    );
   const email = String(formData.get('email')).trim();
 
   if (!isValidEmail(email)) {
@@ -247,6 +260,12 @@ export async function updatePassword(formData: FormData): Promise<string> {
 }
 
 export async function updateEmail(formData: FormData): Promise<string> {
+  if (!mailConfigured())
+    return getErrorRedirect(
+      '/profile',
+      'Email changes are unavailable.',
+      'Your email address is unchanged.'
+    );
   const newEmail = String(formData.get('newEmail')).trim();
 
   if (!isValidEmail(newEmail)) {

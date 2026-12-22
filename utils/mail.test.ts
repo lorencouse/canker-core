@@ -1,5 +1,4 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { register } from '../instrumentation';
 import { sendEmail } from '@/lib/email/mailer';
 
 const sendMail = vi.hoisted(() => vi.fn());
@@ -9,31 +8,36 @@ vi.mock('nodemailer', () => ({
 const mail = {
   to: 'synthetic@example.test',
   subject: 'Sign in',
-  text: 'private-url'
+  text: 'https://example.test/reset/one-time-token',
+  html: '<a href="https://example.test/reset/one-time-token">Reset</a>'
 };
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   sendMail.mockReset();
 });
-it('rejects missing production mail before readiness and never logs the body', async () => {
-  vi.stubEnv('NEXT_RUNTIME', 'nodejs');
-  vi.stubEnv('NODE_ENV', 'production');
-  vi.stubEnv('SMTP_USERNAME', '');
-  vi.stubEnv('SMTP_PASSWORD', '');
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  await expect(register()).rejects.toThrow('SMTP');
-  await expect(sendEmail(mail)).rejects.toThrow('SMTP');
-  expect(warn).not.toHaveBeenCalled();
-  expect(sendMail).not.toHaveBeenCalled();
-});
-it('only prints links in local development', async () => {
-  vi.stubEnv('NODE_ENV', 'development');
-  vi.stubEnv('SMTP_USERNAME', '');
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  await sendEmail(mail);
-  expect(warn).toHaveBeenCalledWith(expect.stringContaining(mail.text));
-});
+it.each([
+  ['production', '', '', '587'],
+  ['development', '', '', '587'],
+  ['production', 'user', ' ', '587'],
+  ['production', '', 'password', '587'],
+  ['production', 'user', 'password', '65536'],
+  ['production', 'user', 'password', 'invalid']
+] as const)(
+  'skips unavailable mail silently in %s',
+  async (env, username, password, port) => {
+    vi.stubEnv('NODE_ENV', env);
+    vi.stubEnv('SMTP_USERNAME', username);
+    vi.stubEnv('SMTP_PASSWORD', password);
+    vi.stubEnv('SMTP_PORT', port);
+    const logs = (['log', 'info', 'warn', 'error', 'debug'] as const).map(
+      (level) => vi.spyOn(console, level).mockImplementation(() => {})
+    );
+    await expect(sendEmail(mail)).resolves.toBeUndefined();
+    for (const log of logs) expect(log).not.toHaveBeenCalled();
+    expect(sendMail).not.toHaveBeenCalled();
+  }
+);
 it('uses the transport and excludes addresses and URLs from delivery errors', async () => {
   vi.stubEnv('SMTP_USERNAME', 'test');
   vi.stubEnv('SMTP_PASSWORD', 'test');

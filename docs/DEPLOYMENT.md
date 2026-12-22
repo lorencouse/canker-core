@@ -191,9 +191,9 @@ runtime.
 | `SMTP_USERNAME` / `SMTP_PASSWORD` | The mailbox that sends auth email |
 | `EMAIL_FROM` | e.g. `Canker Core <no-reply@cankercore.com>` |
 
-> Production startup requires both SMTP credentials and a valid port. Check
-> delivery in a sandbox before switching the image tag. Only development
-> servers may print local sign-in links when credentials are blank.
+> SMTP is optional. Without both credentials and a valid port, password
+> sign-in and signup work. Magic links, password reset emails, verification
+> emails and address changes are unavailable. Never log auth links.
 
 ### 5. OAuth callback URLs
 

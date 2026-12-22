@@ -17,6 +17,7 @@ import { nativeHandoff } from '@/lib/native-handoff-plugin';
 import { pool } from '@/lib/db/pool';
 import { appleClientSecret, appleConfig } from '@/lib/apple';
 import { sendEmail, actionEmail } from '@/lib/email/mailer';
+import { mailConfigured } from '@/lib/email/config';
 import { getURL } from '@/utils/helpers';
 import {
   FIRST_TOUCH_COOKIE,
@@ -48,6 +49,15 @@ export function configuredOAuthProviders(): ('apple' | 'google' | 'github')[] {
 }
 
 export const auth = betterAuth({
+  // Without a delivery channel, don't issue links through the HTTP API.
+  disabledPaths: mailConfigured()
+    ? []
+    : [
+        '/sign-in/magic-link',
+        '/request-password-reset',
+        '/send-verification-email',
+        '/change-email'
+      ],
   database: pool,
 
   // BETTER_AUTH_URL / SITE_URL are runtime values, so the public URL can change
@@ -83,7 +93,7 @@ export const auth = betterAuth({
   },
 
   emailVerification: {
-    sendOnSignUp: true,
+    sendOnSignUp: mailConfigured(),
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
       const { text, html } = actionEmail({
@@ -166,8 +176,8 @@ export const auth = betterAuth({
                on conflict (user_id) do nothing`,
               [user.id, touch.path, touch.referrer, touch.at]
             );
-          } catch (error) {
-            console.error('signup_sources insert failed', error);
+          } catch {
+            console.error('signup_sources insert failed');
           }
         }
       }

@@ -26,6 +26,8 @@ function gitOrUndefined(args) {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Auth callbacks and reset links can include one-time tokens in their URL.
+  logging: { incomingRequests: false },
   // Inlined at build, so the footer and Settings can show which deploy is live.
   env: {
     NEXT_PUBLIC_BUILD_LABEL: buildLabel(
