@@ -51,7 +51,7 @@ bare `env()`, `size="touch"` on primary controls, and size off
 Port 3000 is taken by another project — use `PORT=3100 npm run dev`, and the
 machine's LAN IP when driving it from a phone or the iOS simulator.
 
-Leave `SMTP_*` blank locally; magic links print to the server console.
+Leave `SMTP_*` blank locally for password sign-in. Never print auth links.
 
 ## Conventions
 

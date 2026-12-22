@@ -50,8 +50,8 @@ npm run db:schema                 # applies schema.sql (needs DATABASE_URL set)
 npm run dev
 ```
 
-Leave `SMTP_*` blank locally — magic links and password-reset links are printed
-to the server console instead of being emailed.
+SMTP is optional. Without it, use password sign-in. Auth emails are skipped
+and private links are never printed. Use a local SMTP sink to test delivery.
 
 Generate an auth secret with `openssl rand -base64 32`.
 

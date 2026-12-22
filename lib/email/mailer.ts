@@ -1,15 +1,4 @@
-/**
- * Transactional email over SMTP.
- *
- * Same approach as maleq-headless (`lib/email/alert.ts`): plain nodemailer
- * against an existing mailbox, so there is no third-party email service to pay
- * for. Host/port default to iCloud's SMTP endpoint, matching maleq.
- *
- * Only in development, when SMTP credentials are absent the mailer degrades to logging the message
- * instead of throwing, so local dev works without a mailbox configured. The
- * magic-link / reset URLs are printed to the server console in that case.
- */
-import { assertMailReady, mailConfigured } from './config';
+import { mailConfigured } from './config';
 import nodemailer, { type Transporter } from 'nodemailer';
 
 const SMTP_HOST = process.env.SMTP_HOST || 'smtp.mail.me.com';
@@ -47,14 +36,9 @@ export async function sendEmail({
   text,
   html
 }: SendEmailInput): Promise<void> {
-  if (!mailConfigured() && process.env.NODE_ENV === 'development') {
-    console.warn(
-      `[email] SMTP not configured — email not sent.\n  to: ${to}\n  subject: ${subject}\n  body:\n${text}`
-    );
-    return;
-  }
+  // Never use logs as a fallback mailbox, including in development.
+  if (!mailConfigured()) return;
 
-  assertMailReady();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     await Promise.race([
