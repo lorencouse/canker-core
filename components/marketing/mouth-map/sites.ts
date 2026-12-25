@@ -93,9 +93,9 @@ export const MOUTH_SITES: MouthSite[] = [
     zones: ['Roof of mouth'],
     tissue:
       'Two different tissues in one view. The front two-thirds is hard palate: keratinised, ridged, stretched over bone. Behind it the soft palate is the mobile lining a canker sore actually favours.',
-    rubs: 'Heat, more than anything — the first bite of pizza, coffee taken too early, a chip straight out of the fryer. Also the rim of a denture or a retainer, and hard food scraping across the ridges.',
+    rubs: 'Food, mostly. In one study of mouth sores caused by injury, more of those on the palate came from accidents while chewing than from heat. Hard food, hot drinks and an upper denture that does not fit well are everyday causes too.',
     course:
-      'The two things that happen here look different, which is the useful part. A burn scuffs a wide, irregular, shallow patch that stings for a few days and settles. A canker sore is round, punched-out and takes the full fortnight. Shape separates them more reliably than trying to remember what you ate.',
+      'The same course as anywhere else: most mouth ulcers clear up within a week or two, and the pain usually eases in the first few days. The soft palate is one of the places where the larger, less common kind tends to appear, more than 1 cm across and slower than two weeks. A burn or a bad bite starts suddenly, so if you remember one, write it down with the date.',
     article: {
       slug: 'canker-sore-on-roof-of-mouth',
       label: 'A sore on the roof of your mouth'

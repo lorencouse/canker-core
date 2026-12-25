@@ -36,4 +36,15 @@ describe('mouth sites', () => {
       for (const zone of site.zones) expect(drawn).toContain(zone);
     }
   });
+
+  // The roof article's injury study counts 111 palate sores from chewing
+  // against 43 from heat, and no source tells a burn from a canker sore by
+  // shape, so the map must not say otherwise.
+  it('keeps the roof entry to what its article can cite', () => {
+    const roof = SITE_BY_ZONE['Roof of mouth'];
+    expect(roof.rubs).toMatch(/chewing than from heat/);
+    expect(`${roof.rubs} ${roof.course}`).not.toMatch(
+      /more than anything|\bshape\b|punched-out/i
+    );
+  });
 });
