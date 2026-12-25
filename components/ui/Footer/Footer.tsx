@@ -1,7 +1,6 @@
 import Link from 'next/link';
 
 import Logo from '@/components/icons/Logo';
-import GitHub from '@/components/icons/GitHub';
 import BuildLabel from '@/components/BuildLabel';
 import ExternalLink from './ExternalLink';
 
@@ -53,21 +52,12 @@ export default function Footer() {
             © {new Date().getFullYear()} Canker Core. Not medical advice.
             <BuildLabel className="mt-1 block text-xs" />
           </span>
-          <div className="flex items-center gap-4">
-            <ExternalLink
-              href="https://www.lorencouse.com"
-              className="rounded-md transition-colors hover:text-foreground"
-            >
-              Built by Loren Couse
-            </ExternalLink>
-            <ExternalLink
-              href="https://github.com/couselm"
-              aria-label="Canker Core on GitHub"
-              className="flex size-11 items-center justify-center rounded-md transition-colors hover:text-foreground sm:size-auto"
-            >
-              <GitHub />
-            </ExternalLink>
-          </div>
+          <ExternalLink
+            href="https://www.lorencouse.com"
+            className="rounded-md transition-colors hover:text-foreground"
+          >
+            Built by Loren Couse
+          </ExternalLink>
         </div>
       </div>
     </footer>
