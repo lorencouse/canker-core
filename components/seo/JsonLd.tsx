@@ -35,9 +35,9 @@ export const organizationSchema = {
   description:
     'Canker Core is a log for mouth ulcers: mark where a sore is, record its size and pain each day, and see whether it is healing.',
   // Profiles that are verifiably this product's, so an engine can tie the
-  // name to one entity: its store listings and the GitHub profile the
-  // footer credits.
-  sameAs: [...STORE_URLS, 'https://github.com/couselm'],
+  // name to one entity: its store listings. A personal profile is not the
+  // product's, so none belongs here.
+  sameAs: STORE_URLS,
   publishingPrinciples
 };
 

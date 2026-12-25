@@ -283,7 +283,7 @@ export const ARTICLES: Article[] = [
     metaDescription:
       'A sore on the gum is often not an ordinary canker sore. Gum is bound to bone, so a sore there usually has an edge holding it open. Find the tooth.',
     published: '2026-09-19',
-    updated: '2026-12-07',
+    updated: '2026-12-25',
     sources: [
       'nhs-mouth-ulcers',
       'medlineplus-canker-sore',
@@ -317,6 +317,83 @@ export const ARTICLES: Article[] = [
         question: 'How long does a sore on the gum line take to heal?',
         answer:
           'On its own, the same week or two as anywhere else in the mouth. Held against a sharp edge, it heals on that edge’s schedule instead, which is why a gum sore can seem to last for months when what is really happening is that the same few millimetres keep reopening.'
+      }
+    ]
+  },
+  {
+    slug: 'canker-sore-on-roof-of-mouth',
+    title: 'Canker sore on the roof of your mouth: what is usual there',
+    heading: 'A canker sore on the roof of your mouth',
+    answer:
+      'Yes, usually on the soft part at the back. The front is firm tissue over bone, where canker sores are only occasional, so ask what touched it: hot food, a bad bite or a denture. Most mouth ulcers clear up within a week or two.',
+    metaDescription:
+      'Canker sores on the roof of the mouth favour the soft part at the back. At the firm front, ask what touched it: hot food, a bad bite or a denture.',
+    published: '2026-12-25',
+    updated: '2026-12-25',
+    sources: [
+      'nhs-mouth-ulcers',
+      'medlineplus-canker-sore',
+      'tarakji-2015',
+      'slebioda-2014',
+      'zou-2024'
+    ],
+    faqs: [
+      {
+        question: 'Can you get a canker sore on the roof of your mouth?',
+        answer:
+          'Yes. The soft palate, at the back, is one of the usual places, because it is lining that moves. The hard palate, at the front, is keratinised tissue fixed over bone, and canker sores appear there only occasionally.'
+      },
+      {
+        question: 'Can hot food cause a sore on the roof of the mouth?',
+        answer:
+          'Yes. The NHS lists burns from food and drink among the everyday causes of a single mouth ulcer. In a study of 1,543 people with mouth sores caused by injury, 43 of the 61 sores caused by heat were on the palate.'
+      },
+      {
+        question: 'How long does a sore on the roof of the mouth last?',
+        answer:
+          'Most mouth ulcers clear up on their own within a week or two, wherever they are. Canker sores more than 1cm across take longer, and the soft palate is one of the places those tend to appear. See a dentist or GP about any mouth ulcer that lasts longer than three weeks.'
+      }
+    ]
+  },
+  // Publishes on 2027-01-08. Until then no published page may link to it.
+  {
+    slug: 'canker-sore-inside-cheek',
+    title: 'Canker sore inside the cheek: what keeps catching it',
+    heading: 'A canker sore inside the cheek',
+    answer:
+      'The inside of the cheek is one of the most common places for a canker sore, and the part of the mouth your teeth catch most. Most mouth ulcers clear up within a week or two. If one keeps returning to the same spot, check the tooth beside it.',
+    metaDescription:
+      'The cheek is one of the most common places for a canker sore, and the part your teeth catch most. What rubs it, and what a sore there usually does.',
+    published: '2027-01-08',
+    updated: '2027-01-08',
+    draft: true,
+    sources: [
+      'nhs-mouth-ulcers',
+      'medlineplus-canker-sore',
+      'tarakji-2015',
+      'zou-2024',
+      'bite-2022'
+    ],
+    faqs: [
+      {
+        question: 'Why do I get canker sores inside my cheek?',
+        answer:
+          'Canker sores favour soft lining that moves, and the cheek is a large area of it. It also sits right beside the teeth, and biting the cheek is one of the things that can bring a canker sore on.'
+      },
+      {
+        question: 'Can biting your cheek cause a canker sore?',
+        answer:
+          'Yes. MedlinePlus lists biting the tongue or cheek among the things that can bring on a canker sore, and the NHS puts biting the inside of your cheek first in its list of everyday causes of a single mouth ulcer.'
+      },
+      {
+        question: 'What is the white line on the inside of my cheek?',
+        answer:
+          'A white line level with where your upper and lower teeth meet, running back from the corner of the mouth, is a common and harmless feature called the linea alba. It is not a sore.'
+      },
+      {
+        question: 'How long does a canker sore inside the cheek last?',
+        answer:
+          'Most mouth ulcers clear up on their own within a week or two, and full healing can take up to three weeks. One that keeps being caught by a tooth may not get narrower. See a dentist or GP about any mouth ulcer that lasts longer than three weeks.'
       }
     ]
   },

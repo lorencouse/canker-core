@@ -48,6 +48,17 @@ export const ARTICLE_SOURCES = {
     publisher: 'Ślebioda Z, et al. Arch Immunol Ther Exp, 2014',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4024130/'
   },
+  'zou-2024': {
+    title:
+      'Association between age, gender, and oral traumatic ulcerative lesions: a retrospective study',
+    publisher: 'Zou QL, et al. BMC Oral Health, 2024',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11075228/'
+  },
+  'bite-2022': {
+    title: 'Oral mucosal lesions in childhood',
+    publisher: 'Horvat Aleksijević L, et al. Dent J (Basel), 2022',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9689283/'
+  },
   'mccartan-1992': {
     title:
       'The association of menstrual cycle, pregnancy, and menopause with recurrent oral aphthous stomatitis: a review and critique',

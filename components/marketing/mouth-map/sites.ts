@@ -95,7 +95,11 @@ export const MOUTH_SITES: MouthSite[] = [
       'Two different tissues in one view. The front two-thirds is hard palate: keratinised, ridged, stretched over bone. Behind it the soft palate is the mobile lining a canker sore actually favours.',
     rubs: 'Heat, more than anything — the first bite of pizza, coffee taken too early, a chip straight out of the fryer. Also the rim of a denture or a retainer, and hard food scraping across the ridges.',
     course:
-      'The two things that happen here look different, which is the useful part. A burn scuffs a wide, irregular, shallow patch that stings for a few days and settles. A canker sore is round, punched-out and takes the full fortnight. Shape separates them more reliably than trying to remember what you ate.'
+      'The two things that happen here look different, which is the useful part. A burn scuffs a wide, irregular, shallow patch that stings for a few days and settles. A canker sore is round, punched-out and takes the full fortnight. Shape separates them more reliably than trying to remember what you ate.',
+    article: {
+      slug: 'canker-sore-on-roof-of-mouth',
+      label: 'A sore on the roof of your mouth'
+    }
   },
   {
     key: 'tongue',

@@ -460,8 +460,12 @@ above tooth` (320, KD 11), `canker sore on gum by tooth` (390, KD 17),
   so any future page needing review has somewhere to live that is a page
   rather than a diff.
 
-- **Roof of the mouth and inside the cheek** as one page each once the first
-  two rank, on the same template.
+- **Roof of the mouth and inside the cheek** as one page each, on the same
+  template. Roof: `/blog/canker-sore-on-roof-of-mouth`, dated 2026-12-25. Cheek:
+  `/blog/canker-sore-inside-cheek`, written and held as a `draft` until
+  2027-01-08. The claim that a palate sore is more often a burn was left out: no
+  source supports it, and the injury study both pages cite counts more palate
+  sores from bites than from heat.
 - **Tongue and lip last or never** at KD 49 and 44.
 
 The hub is also where Phase 2 pays off first: per-site medians and per-site
@@ -713,8 +717,7 @@ Items 1 to 5 are done or in the build; the live list starts at 6.
    `scripts/funnel.sql`).
 10. ~~_Two weeks and it is still there_, then _stress_, then the cheap
     tails.~~ All four shipped 2026-09-17, which completes the writing in Phase
-    1.5. What remains in it is not a writing task: the two lower-priority
-    mouth-map spokes, roof of the mouth and inside the cheek, which were
-    always gated on the gum page ranking first.
+    1.5. The two lower-priority mouth-map spokes followed: roof of the mouth on
+    2026-12-25, and inside the cheek as a draft for 2027-01-08.
 11. The data page, the moment the numbers are honest — and it upgrades the
     mouth-map spokes the same week it lands.
