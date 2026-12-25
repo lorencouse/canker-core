@@ -59,9 +59,13 @@ export default function MouthMapPage() {
           <p>
             That is why a sore on those firmer surfaces is more often something
             with a cause you can point at: a tooth edge, a burn from hot food,
-            or an appliance. The map above gives each site its own answer, and{' '}
-            <Link href="/blog/canker-sore-on-gum">the gum article</Link> shows
-            how to find the tooth behind a sore on the gum line.
+            or an appliance. The map above gives each site its own answer.{' '}
+            <Link href="/blog/canker-sore-on-gum">The gum article</Link> shows
+            how to find the tooth behind a sore on the gum line, and{' '}
+            <Link href="/blog/canker-sore-on-roof-of-mouth">
+              the roof of the mouth article
+            </Link>{' '}
+            covers the firm front and the soft back.
           </p>
         </section>
 
